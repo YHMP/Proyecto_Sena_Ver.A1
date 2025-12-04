@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContrataPlus - Visualizador de Prototipos XML Mobile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .selector button {
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .selector button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .selector button.active {
+            background: #F19F32;
+            color: white;
+        }
+
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 12px;
+            position: relative;
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            border-radius: 30px;
+            overflow: hidden;
+            background: white;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Toolbar styles */
+        .toolbar {
+            background: #F19F32;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            color: white;
+            font-size: 20px;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .toolbar-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 16px;
+            opacity: 0.9;
+        }
+
+        /* Login screen */
+        .login-screen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 32px;
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: #F19F32;
+            border-radius: 50%;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .app-title {
+            color: #F19F32;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 48px;
+        }
+
+        .input-field {
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: #F19F32;
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            margin-top: 16px;
+            cursor: pointer;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            background: #6C757D;
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            margin-top: 16px;
+            cursor: pointer;
+        }
+
+        /* Main page */
+        .main-page {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect fill="%23667eea" width="800" height="600"/></svg>');
+            background-size: cover;
+        }
+
+        .search-bar {
+            margin: 16px;
+            background: white;
+            border-radius: 24px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .search-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+        }
+
+        .search-input {
+            border: none;
+            outline: none;
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .job-cards {
+            padding: 16px;
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+        }
+
+        .job-card {
+            min-width: 280px;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .job-card h3 {
+            color: #F19F32;
+            margin-bottom: 8px;
+        }
+
+        .job-card p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .fab {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            width: 56px;
+            height: 56px;
+            background: #F19F32;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            color: white;
+            font-size: 24px;
+        }
+
+        /* Documents page */
+        .content-section {
+            padding: 16px;
+        }
+
+        .section-title {
+            color: #F19F32;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        .divider {
+            height: 2px;
+            background: #F19F32;
+            margin-bottom: 24px;
+        }
+
+        .document-card {
+            background: white;
+            border: 2px solid #F19F32;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .doc-icon {
+            width: 48px;
+            height: 48px;
+            background: #F19F32;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .doc-info {
+            flex: 1;
+        }
+
+        .doc-name {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .doc-date {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .delete-btn {
+            color: #FF0000;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* Applications page */
+        .tabs {
+            display: flex;
+            background: white;
+            border-bottom: 2px solid #F19F32;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab.active {
+            color: #F19F32;
+            border-bottom-color: #F19F32;
+        }
+
+        .stats-section {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #F5F5F5;
+            padding: 16px;
+        }
+
+        .stats-title {
+            color: #F19F32;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            border: 2px solid;
+        }
+
+        .stat-card.total {
+            border-color: #F19F32;
+        }
+
+        .stat-card.accepted {
+            border-color: #28A745;
+        }
+
+        .stat-card.rejected {
+            border-color: #DC3545;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .stat-value.total {
+            color: #F19F32;
+        }
+
+        .stat-value.accepted {
+            color: #28A745;
+        }
+
+        .stat-value.rejected {
+            color: #DC3545;
+        }
+
+        /* Create post page */
+        .create-header {
+            height: 256px;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect fill="%23F19F32" width="800" height="600"/></svg>');
+            background-size: cover;
+            display: flex;
+            align-items: flex-end;
+            padding: 16px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .form-section {
+            padding: 16px;
+            max-height: calc(100% - 256px);
+            overflow-y: auto;
+        }
+
+        .form-field {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #F19F32;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .form-input.textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .phone-frame {
+                width: 100%;
+                max-width: 375px;
+                height: 667px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 ContrataPlus - Prototipos Mobile (XML)</h1>
+        
+        <div class="selector">
+            <button class="active" onclick="showScreen('login')">Login (ConstraintLayout)</button>
+            <button onclick="showScreen('main')">Página Principal (FrameLayout)</button>
+            <button onclick="showScreen('documents')">Mis Documentos (LinearLayout)</button>
+            <button onclick="showScreen('applications')">Mis Aplicaciones (RelativeLayout)</button>
+            <button onclick="showScreen('create')">Crear Post (CoordinatorLayout)</button>
+        </div>
+
+        <div class="phone-frame">
+            <div class="phone-screen">
+                <!-- Login Screen -->
+                <div id="login" class="screen active">
+                    <div class="login-screen">
+                        <div class="logo">C+</div>
+                        <div class="app-title">ContrataPlus</div>
+                        <input type="text" class="input-field" placeholder="Usuario o Email">
+                        <input type="password" class="input-field" placeholder="Contraseña">
+                        <button class="btn-primary">Iniciar Sesión</button>
+                        <button class="btn-secondary">Registrarse</button>
+                    </div>
+                </div>
+
+                <!-- Main Page Screen -->
+                <div id="main" class="screen">
+                    <div class="main-page">
+                        <div class="search-bar">
+                            <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <input type="text" class="search-input" placeholder="Buscar postulaciones...">
+                        </div>
+                        <div class="job-cards">
+                            <div class="job-card">
+                                <h3>Desarrollador Frontend</h3>
+                                <p>📍 Remoto</p>
+                                <p>💼 Tiempo Completo</p>
+                                <p>💰 $3,000 - $4,500</p>
+                            </div>
+                            <div class="job-card">
+                                <h3>Diseñador UX/UI</h3>
+                                <p>📍 Ciudad de México</p>
+                                <p>💼 Medio Tiempo</p>
+                                <p>💰 $2,500 - $3,500</p>
+                            </div>
+                        </div>
+                        <div class="fab">👤</div>
+                    </div>
+                </div>
+
+                <!-- Documents Screen -->
+                <div id="documents" class="screen">
+                    <div class="toolbar">
+                        <svg class="toolbar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        Mis Documentos
+                    </div>
+                    <div class="content-section">
+                        <div class="section-title">Gestión de Documentos</div>
+                        <div class="divider"></div>
+                        <button class="btn-primary">+ Subir Nuevo Documento</button>
+                        <br><br>
+                        <div class="document-card">
+                            <div class="doc-icon">📄</div>
+                            <div class="doc-info">
+                                <div class="doc-name">CV_Profesional.pdf</div>
+                                <div class="doc-date">Subido: 15/11/2025</div>
+                            </div>
+                            <div class="delete-btn">🗑️</div>
+                        </div>
+                        <div class="document-card">
+                            <div class="doc-icon">📄</div>
+                            <div class="doc-info">
+                                <div class="doc-name">Carta_Presentacion.docx</div>
+                                <div class="doc-date">Subido: 10/11/2025</div>
+                            </div>
+                            <div class="delete-btn">🗑️</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Applications Screen -->
+                <div id="applications" class="screen">
+                    <div class="toolbar">
+                        <svg class="toolbar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        Mis Aplicaciones
+                    </div>
+                    <div class="tabs">
+                        <div class="tab active">Todas</div>
+                        <div class="tab">En Revisión</div>
+                        <div class="tab">Aceptadas</div>
+                        <div class="tab">Rechazadas</div>
+                    </div>
+                    <div class="content-section">
+                        <div class="document-card">
+                            <div class="doc-icon">💼</div>
+                            <div class="doc-info">
+                                <div class="doc-name">Desarrollador Frontend</div>
+                                <div class="doc-date">Estado: En revisión</div>
+                            </div>
+                        </div>
+                        <div class="document-card">
+                            <div class="doc-icon">💼</div>
+                            <div class="doc-info">
+                                <div class="doc-name">Diseñador UX/UI</div>
+                                <div class="doc-date">Estado: Aceptada</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stats-section">
+                        <div class="stats-title">Estadísticas</div>
+                        <div class="stats-grid">
+                            <div class="stat-card total">
+                                <div class="stat-label">Total</div>
+                                <div class="stat-value total">12</div>
+                            </div>
+                            <div class="stat-card accepted">
+                                <div class="stat-label">Aceptadas</div>
+                                <div class="stat-value accepted">3</div>
+                            </div>
+                            <div class="stat-card rejected">
+                                <div class="stat-label">Rechazadas</div>
+                                <div class="stat-value rejected">2</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Create Post Screen -->
+                <div id="create" class="screen">
+                    <div class="create-header">
+                        <svg class="toolbar-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="position: absolute; top: 16px; left: 16px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        Crear Postulación
+                    </div>
+                    <div class="form-section">
+                        <div class="form-field">
+                            <label class="form-label">Título de la postulación</label>
+                            <input type="text" class="form-input" placeholder="Ej: Desarrollador Full Stack">
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Nombre de la empresa</label>
+                            <input type="text" class="form-input" placeholder="Ej: TechCorp S.A.">
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Ubicación</label>
+                            <input type="text" class="form-input" placeholder="Ej: Ciudad de México">
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Tipo de empleo</label>
+                            <input type="text" class="form-input" placeholder="Tiempo Completo / Medio Tiempo">
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Descripción del puesto</label>
+                            <textarea class="form-input textarea" placeholder="Describe el puesto y responsabilidades..."></textarea>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Requisitos</label>
+                            <textarea class="form-input textarea" placeholder="Lista los requisitos del puesto..."></textarea>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Salario</label>
+                            <input type="text" class="form-input" placeholder="Ej: $3,000 - $5,000">
+                        </div>
+                        <div class="button-group">
+                            <button class="btn-secondary">Cancelar</button>
+                            <button class="btn-primary">Publicar</button>
+                        </div>
+                    </div>
+                    <div class="fab">💾</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showScreen(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.selector button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected screen
+            document.getElementById(screenId).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+/**
+ * Estilos para el componente FormularioSign
+ * Define el aspecto del formulario de registro de usuarios
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500&display=swap');
+
+:root{
+    --color: #0302077e;
+}
+
+
+.contForm{
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    flex-direction: column;
+    width: 100%;
+}
+
+h2{
+    font-family: 'Poppins', sans-serif;
+    font-size: 36px;
+    margin-top: .5em;
+}
+
+.tittleSign{
+    color: rgb(199, 31, 232);
+}
+
+
+.contInput{
+    position: relative;
+    margin-bottom: 35px;
+}
+
+.icon{
+    position: relative;
+    top: 3px;
+}
+
+input{
+    width: 90%;
+    background: none;
+    color: black;
+    font-size: 1rem;
+    padding: .5em .3em .3em .3em;
+    border: none;
+    outline: none;
+    border-bottom: 1px solid var(--color);
+    font-weight: bold;
+    font-family: 'Poppins', sans-serif;
+}
+
+
+label{
+    color: black;
+    cursor: pointer;
+    position: absolute;
+    bottom: 5px;
+    left: 20px;
+    transition: transform .5s, color .3s;
+    font-family: 'Poppins', sans-serif;
+    opacity: .9;
+    pointer-events: none;
+}
+
+.contInput input:focus + .formLabel,
+.contInput input:not(:placeholder-shown) + .formLabel {
+    transform: translateY(-18px) scale(.8);
+    transform-origin: left top;
+}
+
+.formLine{
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background-color: rgba(0, 0, 0, .4);
+    transform: scale(0);
+    transform-origin: left bottom;
+    transition: transform .4s;
+}
+
+input:focus ~ .formLine {
+    background-color: rgba(0, 0, 0, 1);
+    transform: scale(1);
+} 
+
+
+p{
+    position: absolute;
+    margin: 0;
+    opacity: .5;
+}
+
+.inputCheckbox{
+    display: flex;
+    align-items: flex-start;
+    text-align: center;
+    position: relative;
+    left: -14px;
+    margin-bottom: 30px;
+}
+
+.checkbox{
+    width: 10%;
+    padding: 0;
+    cursor: pointer;
+}
+
+.checkbox:checked{
+    background-color: red;
+}
+
+.labelCheckbox{
+    width: 300px;
+    text-align: start;
+    font-size: 14px;
+    position: relative;
+    top: 0px;
+    left: 0px;
+    pointer-events: none;
+    opacity: 1;
+    color: rgba(0, 0, 0, .5);
+}
+
+.labelCheckbox p{
+    display: inline;
+    color: rgba(0, 0, 0, 1);
+    margin-left: 5px;
+    opacity: 1;
+    cursor: pointer;
+    pointer-events: all;
+}
+
+.labelCheckbox p:hover{
+    border-bottom: 1px solid black;
+}
+
+.textCheckbox{
+    left: 18px;
+    bottom: -20px;
+}
+
+a{
+    text-decoration: none;
+    color: black;
+    pointer-events: all;
+}
+
+.miembro{
+    font-family: 'Poppins', sans-serif;
+    margin-bottom: 25px;
+    color: rgba(0, 0, 0, 0.7);
+}
+
+.miembroDeco{
+    color: black;
+    cursor: pointer;
+}
+
+.miembroDeco:hover{
+    border-bottom: 2px solid black;
+}
+
+.button{
+    position: relative;
+    margin-bottom: 25px;
+    cursor: pointer;
+    width: 40%;
+    border-radius: 20px;
+    color: white;
+    background-color: rgb(0, 0, 0);
+    font-family: 'Poppins', sans-serif;
+    font-weight: 200;
+    overflow: hidden;
+    transition: all .1s ease;
+}
+
+.button:active{
+    transform: scale(.9);
+}
+
+
+
+@media (max-width: 719px){
+    
+    input{
+        width: 80%;
+    }
+    
+    .formLine{
+        width: 90%;
+    }
+}
+
+@media (min-width: 720px) and (max-width:1299px){
+    
+    input{
+        width: 90%;
+    }
+
+    .formLine{
+        width: 100%;
+    }
+}
+
+@media (min-width: 1920px){
+    
+    .contForm{
+        align-items: center;
+    }
+}

@@ -1,0 +1,294 @@
+# STACK TECNOLÓGICO DEL PROYECTO
+# Plataforma de Reclutamiento - Recopilación Completa de Tecnologías
+
+## ==========================================
+## FRONTEND
+## ==========================================
+
+### Framework y Herramientas Base
+- React v18.3.1 (biblioteca principal)
+- TypeScript (tipado estático)
+- Vite (build tool y dev server)
+- React DOM v18.3.1
+
+### Estilos y UI
+- Tailwind CSS (framework de estilos utility-first)
+- tailwindcss-animate (plugin de animaciones)
+- class-variance-authority v0.7.1 (gestión de variantes de componentes)
+- clsx v2.1.1 (utilidad para clases condicionales)
+- tailwind-merge v2.6.0 (merge inteligente de clases Tailwind)
+
+### Componentes UI (shadcn/ui basado en Radix UI)
+- @radix-ui/react-accordion v1.2.11
+- @radix-ui/react-alert-dialog v1.1.14
+- @radix-ui/react-aspect-ratio v1.1.7
+- @radix-ui/react-avatar v1.1.10
+- @radix-ui/react-checkbox v1.3.2
+- @radix-ui/react-collapsible v1.1.11
+- @radix-ui/react-context-menu v2.2.15
+- @radix-ui/react-dialog v1.1.14
+- @radix-ui/react-dropdown-menu v2.1.15
+- @radix-ui/react-hover-card v1.1.14
+- @radix-ui/react-label v2.1.7
+- @radix-ui/react-menubar v1.1.15
+- @radix-ui/react-navigation-menu v1.2.13
+- @radix-ui/react-popover v1.1.14
+- @radix-ui/react-progress v1.1.7
+- @radix-ui/react-radio-group v1.3.7
+- @radix-ui/react-scroll-area v1.2.9
+- @radix-ui/react-select v2.2.5
+- @radix-ui/react-separator v1.1.7
+- @radix-ui/react-slider v1.3.5
+- @radix-ui/react-slot v1.2.3
+- @radix-ui/react-switch v1.2.5
+- @radix-ui/react-tabs v1.1.12
+- @radix-ui/react-toast v1.2.14
+- @radix-ui/react-toggle v1.1.9
+- @radix-ui/react-toggle-group v1.1.10
+- @radix-ui/react-tooltip v1.2.7
+
+### Routing y Navegación
+- react-router-dom v6.30.1
+
+### Gestión de Estado y Data Fetching
+- @tanstack/react-query v5.83.0 (gestión de estado servidor)
+
+### Formularios y Validación
+- react-hook-form v7.61.1 (gestión de formularios)
+- @hookform/resolvers v3.10.0 (resolvers de validación)
+- zod v3.25.76 (esquemas de validación)
+
+### UI Adicionales
+- react-icons v5.5.0 (iconos adicionales)
+- sonner v1.7.4 (sistema de notificaciones toast)
+- vaul v0.9.9 (drawer component)
+- cmdk v1.1.1 (command menu)
+- next-themes v0.3.0 (gestión de temas claro/oscuro)
+- embla-carousel-react v8.6.0 (carrusel)
+- react-resizable-panels v2.1.9 (paneles redimensionables)
+- input-otp v1.4.2 (input para códigos OTP)
+- react-day-picker v8.10.1 (selector de fechas)
+- date-fns v3.6.0 (utilidades de fecha)
+- recharts v2.15.4 (gráficos y visualización de datos)
+
+## ==========================================
+## BACKEND
+## ==========================================
+
+### Plataforma Backend
+- Supabase v2.81.1 (BaaS - Backend as a Service)
+- @supabase/supabase-js v2.81.1 (cliente JavaScript)
+
+### Runtime para Edge Functions
+- Deno (runtime para Edge Functions)
+- TypeScript (lenguaje para Edge Functions)
+
+### Características Backend Implementadas
+- Authentication (Supabase Auth / GoTrue)
+- Row Level Security (RLS)
+- Database Functions
+- Database Triggers
+- Storage API (almacenamiento de archivos)
+- Realtime (suscripciones en tiempo real)
+
+## ==========================================
+## BASE DE DATOS
+## ==========================================
+
+### Sistema de Base de Datos
+- PostgreSQL (via Supabase)
+
+### Tablas Principales
+1. auth.users (gestionada por Supabase Auth)
+2. public.profiles
+3. public.user_roles
+4. public.documents
+5. public.postulaciones
+6. public.aplicaciones
+
+### Características de BD
+- Row Level Security (RLS) policies
+- Foreign Key Constraints
+- Triggers automáticos
+- Database Functions (PostgreSQL functions)
+- Enumerados (app_role)
+- Índices para optimización
+
+### Storage Buckets
+- documents (privado)
+- profile-documents (público)
+
+## ==========================================
+## DOCKER (SUPABASE LOCAL)
+## ==========================================
+
+### Contenedores Docker Principales
+Cuando ejecutas `supabase start`, Docker corre los siguientes servicios:
+
+1. **supabase-db (PostgreSQL)**
+   - Imagen: supabase/postgres
+   - Puerto: 54322
+   - Base de datos PostgreSQL con extensiones Supabase
+   - Incluye: PostGIS, pg_graphql, pg_stat_statements
+
+2. **supabase-studio**
+   - Imagen: supabase/studio
+   - Puerto: 54323
+   - Interfaz web para gestión de base de datos
+   - Dashboard visual para tablas, RLS, SQL editor
+
+3. **supabase-auth (GoTrue)**
+   - Imagen: supabase/gotrue
+   - Puerto: 54321 (a través de Kong)
+   - Servidor de autenticación
+   - Gestiona registro, login, tokens JWT
+
+4. **supabase-rest (PostgREST)**
+   - Imagen: postgrest/postgrest
+   - Puerto: 54321 (a través de Kong)
+   - API REST automática sobre PostgreSQL
+   - Convierte tablas en endpoints REST
+
+5. **supabase-realtime**
+   - Imagen: supabase/realtime
+   - Puerto: 54321 (a través de Kong)
+   - Servicio de tiempo real
+   - WebSockets para suscripciones a cambios de BD
+
+6. **supabase-storage**
+   - Imagen: supabase/storage-api
+   - Puerto: 54321 (a través de Kong)
+   - API de almacenamiento de archivos
+   - Gestión de buckets y uploads
+
+7. **supabase-kong (API Gateway)**
+   - Imagen: kong
+   - Puerto: 54321 (puerto principal expuesto)
+   - Gateway API que unifica todos los servicios
+   - Enrutamiento y autenticación centralizada
+
+8. **supabase-meta**
+   - Imagen: supabase/postgres-meta
+   - Servicio de metadata
+   - Proporciona información sobre esquemas, tablas, columnas
+
+9. **supabase-functions (Edge Functions)**
+   - Imagen: supabase/edge-runtime
+   - Puerto: 54321 (a través de Kong)
+   - Runtime Deno para serverless functions
+
+10. **supabase-vector**
+    - Imagen: supabase/pgvector
+    - Extensión para búsquedas vectoriales
+    - Opcional, para AI/ML features
+
+### APIs y Servicios Docker Expuestos
+
+**Puerto 54321 (Kong Gateway):**
+- /auth/v1/* - GoTrue (autenticación)
+- /rest/v1/* - PostgREST (API REST de BD)
+- /realtime/v1/* - Realtime (WebSockets)
+- /storage/v1/* - Storage API
+- /functions/v1/* - Edge Functions
+
+**Puerto 54322:**
+- PostgreSQL directo (para conexiones con psql o pg_dump)
+
+**Puerto 54323:**
+- Supabase Studio (interfaz web)
+
+### Comandos Docker Relevantes
+- `supabase start` - Inicia todos los contenedores
+- `supabase stop` - Detiene todos los contenedores
+- `supabase status` - Muestra estado de servicios
+- `docker ps` - Lista contenedores activos
+- `docker logs supabase_db_[project]` - Ver logs de PostgreSQL
+
+## ==========================================
+## TESTING
+## ==========================================
+
+### Frameworks de Testing
+- Jest v30.2.0 (framework de testing)
+- jest-environment-jsdom v30.2.0 (entorno DOM para tests)
+- @testing-library/react v16.3.0 (testing de componentes React)
+- @testing-library/jest-dom v6.9.1 (matchers adicionales)
+- @testing-library/user-event v14.6.1 (simulación de eventos)
+- @types/jest v30.0.0 (tipos TypeScript para Jest)
+
+### Herramientas de Testing
+- babel-jest v30.2.0 (transformación de código para Jest)
+- identity-obj-proxy v3.0.0 (mock de imports CSS)
+- @babel/preset-env v7.28.5
+- @babel/preset-react v7.28.5
+- @babel/preset-typescript v7.28.5
+
+## ==========================================
+## DESARROLLO Y BUILD
+## ==========================================
+
+### Herramientas de Desarrollo
+- @vitejs/plugin-react-swc (plugin React con SWC compiler)
+- lovable-tagger (herramienta de desarrollo Lovable)
+
+### Variables de Entorno
+- VITE_SUPABASE_URL
+- VITE_SUPABASE_PUBLISHABLE_KEY
+- VITE_SUPABASE_PROJECT_ID
+
+### Archivos de Configuración
+- vite.config.ts (configuración Vite)
+- tailwind.config.ts (configuración Tailwind)
+- tsconfig.json (configuración TypeScript)
+- eslint.config.js (configuración ESLint)
+- jest.config.js (configuración Jest)
+- postcss.config.js (configuración PostCSS)
+- babel.config.js (configuración Babel)
+
+## ==========================================
+## ESTÁNDARES DEL PROYECTO
+## ==========================================
+
+### Convenciones de Código
+- Nomenclatura: camelCase (obligatorio)
+- Lenguaje: TypeScript
+- Estilos: Tailwind CSS con semantic tokens
+- Componentes: Funcionales con React Hooks
+
+### Estructura de Archivos
+- src/components/ - Componentes reutilizables
+- src/pages/ - Páginas de la aplicación
+- src/hooks/ - Custom React hooks
+- src/integrations/supabase/ - Cliente y tipos Supabase
+- src/lib/ - Utilidades generales
+- Tests/ - Scripts de prueba y documentación
+- supabase/migrations/ - Migraciones de base de datos
+
+## ==========================================
+## RESUMEN TÉCNICO
+## ==========================================
+
+**Stack Principal:**
+- Frontend: React + TypeScript + Vite + Tailwind CSS
+- Backend: Supabase con PostgreSQL
+- Deployment Local: Docker (via Supabase CLI)
+
+**Arquitectura:**
+- SPA (Single Page Application) con React Router
+- BaaS (Backend as a Service) con Supabase
+- Microservicios containerizados con Docker
+- API REST auto-generada con PostgREST
+- Autenticación JWT con GoTrue
+- Storage distribuido con Supabase Storage
+- Realtime con WebSockets
+
+**Seguridad:**
+- Row Level Security (RLS) en PostgreSQL
+- JWT tokens para autenticación
+- Políticas de acceso granulares
+- Roles de usuario (admin, user)
+- Validación con Zod
+
+---
+Documento generado: 2025-11-25
+Proyecto: Plataforma de Reclutamiento

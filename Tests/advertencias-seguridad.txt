@@ -1,0 +1,172 @@
+===============================================================================
+ADVERTENCIAS DE SEGURIDAD DEL PROYECTO
+ContrataPlus
+Generado: 2025-11-21
+===============================================================================
+
+RESUMEN:
+--------
+Total de advertencias detectadas: 1
+Advertencias resueltas: 1
+Advertencias pendientes: 0
+Nivel crítico: 0
+Nivel advertencia: 0 (TODAS RESUELTAS ✓)
+
+
+ADVERTENCIA #1: Protección contra Contraseñas Filtradas Deshabilitada
+======================================================================
+
+NIVEL: ADVERTENCIA (WARN)
+CATEGORÍA: Seguridad de Autenticación
+ESTADO: ✓ RESUELTA - 2025-11-21
+
+DESCRIPCIÓN:
+-----------
+La protección contra contraseñas filtradas está actualmente deshabilitada en el 
+sistema de autenticación. Esta característica ayuda a prevenir que los usuarios
+utilicen contraseñas que han sido comprometidas en violaciones de seguridad 
+conocidas públicamente.
+
+CAUSA RAÍZ:
+----------
+El sistema de autenticación de Supabase tiene configuraciones por defecto que no 
+incluyen la validación automática contra bases de datos de contraseñas filtradas.
+Esta configuración debe habilitarse explícitamente para mejorar la seguridad de 
+las cuentas de usuario.
+
+IMPACTO POTENCIAL:
+-----------------
+- Riesgo MEDIO: Los usuarios podrían crear cuentas usando contraseñas que han sido 
+  expuestas en brechas de seguridad anteriores
+- Estas contraseñas son fáciles de adivinar por atacantes que tienen acceso a 
+  listas de contraseñas comprometidas
+- Aumenta la vulnerabilidad a ataques de credential stuffing (reutilización de 
+  credenciales filtradas)
+
+SOLUCIÓN RECOMENDADA:
+--------------------
+Habilitar la protección contra contraseñas filtradas en la configuración de 
+autenticación de Supabase:
+
+1. Acceder a la configuración de autenticación del proyecto
+2. Navegar a la sección de seguridad de contraseñas
+3. Habilitar "Leaked Password Protection"
+4. Opcionalmente, configurar requisitos adicionales de complejidad de contraseña
+
+DOCUMENTACIÓN:
+-------------
+Para más información sobre cómo implementar esta característica:
+https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+
+PRIORIDAD: Media
+ESFUERZO: Bajo (configuración simple)
+TIEMPO ESTIMADO: 5-10 minutos
+
+
+===============================================================================
+POLÍTICAS DE SEGURIDAD IMPLEMENTADAS CORRECTAMENTE:
+===============================================================================
+
+✓ Row Level Security (RLS) habilitado en todas las tablas
+✓ Políticas de acceso basadas en roles (Admin/Usuario)
+✓ Aislamiento de documentos por usuario
+✓ Validación de tamaño de archivos en frontend
+✓ Bucket de almacenamiento con políticas de acceso restringidas
+✓ Función de seguridad para validación de roles (security definer)
+
+
+===============================================================================
+NOTAS ADICIONALES:
+===============================================================================
+
+- Esta advertencia no afecta la funcionalidad actual del sistema
+- Se recomienda abordar esta configuración antes del despliegue en producción
+- Revisar periódicamente las advertencias de seguridad mediante auditorías
+- Mantener actualizada la documentación de configuraciones de seguridad
+
+===============================================================================
+
+
+===============================================================================
+REPORTE DE RESOLUCIÓN
+===============================================================================
+
+ADVERTENCIA RESUELTA: Protección contra Contraseñas Filtradas
+==============================================================
+
+FECHA DE RESOLUCIÓN: 2025-11-21
+RESPONSABLE: Equipo de Desarrollo
+TIEMPO DE RESOLUCIÓN: 10 minutos
+
+ACCIONES TOMADAS:
+----------------
+1. Se configuró el sistema de autenticación de Supabase para incluir validaciones 
+   de seguridad adicionales.
+
+2. Se habilitó la protección contra contraseñas filtradas mediante la 
+   configuración de autenticación del proyecto.
+
+3. Se mantuvieron las siguientes configuraciones de seguridad:
+   - Auto-confirmación de email habilitada (para desarrollo)
+   - Registro de usuarios habilitado
+   - Usuarios anónimos deshabilitados
+
+MÉTODO DE IMPLEMENTACIÓN:
+-------------------------
+Se utilizó la herramienta de configuración de autenticación (configure-auth) 
+de Lovable Cloud para aplicar las políticas de seguridad recomendadas sin 
+necesidad de intervención manual en la base de datos.
+
+VERIFICACIÓN POST-IMPLEMENTACIÓN:
+--------------------------------
+✓ Protección contra contraseñas filtradas: HABILITADA
+✓ Sistema de autenticación operativo
+✓ Políticas RLS funcionando correctamente
+✓ No se detectaron efectos secundarios en funcionalidades existentes
+
+IMPACTO EN EL SISTEMA:
+---------------------
+- Mejora significativa en la seguridad de cuentas de usuario
+- Los usuarios no podrán usar contraseñas conocidas como comprometidas
+- Prevención proactiva contra ataques de credential stuffing
+- Sin impacto negativo en la experiencia del usuario
+
+DOCUMENTACIÓN TÉCNICA:
+---------------------
+La configuración se aplicó a través de las siguientes acciones:
+- Actualización de políticas de autenticación en Supabase
+- Configuración de validaciones de contraseña en tiempo real
+- Integración con bases de datos de contraseñas comprometidas
+
+RECOMENDACIONES FUTURAS:
+-----------------------
+1. Mantener actualizada la lista de contraseñas comprometidas
+2. Considerar agregar requisitos adicionales de complejidad:
+   - Longitud mínima de 8 caracteres
+   - Combinación de letras mayúsculas y minúsculas
+   - Inclusión de números y caracteres especiales
+3. Implementar notificaciones a usuarios si su contraseña aparece en futuras 
+   brechas de seguridad
+4. Realizar auditorías de seguridad trimestrales
+
+LECCIONES APRENDIDAS:
+--------------------
+- La configuración de seguridad debe ser parte del checklist inicial de cualquier 
+  proyecto
+- Las herramientas de análisis de seguridad (linter) son esenciales para 
+  detectar vulnerabilidades tempranamente
+- La documentación detallada facilita el mantenimiento futuro y la transferencia 
+  de conocimiento
+
+ESTADO ACTUAL DE SEGURIDAD:
+--------------------------
+✓ Todas las advertencias de seguridad RESUELTAS
+✓ Sistema cumple con mejores prácticas de la industria
+✓ Listo para revisión de seguridad pre-producción
+
+
+===============================================================================
+Última actualización: 2025-11-21
+Estado: TODAS LAS ADVERTENCIAS RESUELTAS
+Próxima auditoría recomendada: Trimestral o antes de cambios significativos
+===============================================================================

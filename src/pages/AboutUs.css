@@ -1,0 +1,198 @@
+/**
+ * Estilos para la página AboutUs (Acerca de nosotros)
+ * Define el diseño y apariencia de la información sobre la plataforma
+ */
+
+.paginaPrincipal {
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  background-image: url('../assets/Fondo_AcercaDeNosotros.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: #fff;
+}
+
+
+
+.encabezado {
+  background-color: rgba(241, 159, 50, 0.8);
+  padding: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.botonesSuperiores {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.botonMenu {
+  background-color: #ffffff;
+  border: none;
+  border-radius: 20px;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  color: #995c0d;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.contenedorBuscador {
+  border: none;
+  border-radius: 20px;
+  width: 400px;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  color: #995c0d;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.buscador {
+  width: 100%;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 2px;
+  outline: none;
+}
+
+.buscador::placeholder {
+  color: #191919;
+}
+
+.buscador::-webkit-search-cancel-button {
+  display: none;
+}
+
+.botonMenu:hover {
+  background-color: #d8f3e6;
+}
+
+.contenidoPrincipal {
+  text-align: center;
+  margin-top: 3rem;
+  padding: 3rem 4rem;
+  width: 85%;
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Estilos para la sección About Us */
+.aboutUsContainer {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 2rem 3rem;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 20px;
+  backdrop-filter: blur(5px);
+}
+
+.aboutUsTitle {
+  color: #fff;
+  font-size: 2.2rem;
+  font-weight: bold;
+  margin-bottom: 4rem;
+  text-align: center;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.textContent {
+  text-align: center;
+  margin-top: 5rem;
+  background-color: rgba(0, 0, 0, 0.5);
+  padding: 2rem;
+  border-radius: 10px;
+  width: 70%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.textContent h2 {
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: bold;
+  margin-top: 3rem;
+  margin-bottom: 1.5rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.textContent h2:first-of-type {
+  margin-top: 0;
+}
+
+.textContent p {
+  color: #fff;
+  font-size: 1.1rem;
+  line-height: 2;
+  margin-bottom: 3rem;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
+  text-align: justify;
+}
+
+/* Responsive design para tablets */
+@media (max-width: 968px) {
+  .contenidoPrincipal {
+    width: 95%;
+    padding: 2rem 1rem;
+  }
+  
+  .aboutUsContainer {
+    padding: 2rem 1.5rem;
+  }
+  
+  .textContent {
+    padding: 0 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .aboutUsTitle {
+    font-size: 1.8rem;
+    margin-bottom: 3rem;
+  }
+  
+  .textContent h2 {
+    font-size: 1.5rem;
+    margin-top: 2.5rem;
+  }
+  
+  .aboutUsContainer {
+    padding: 1.5rem 1rem;
+  }
+}
+
+.imageContent {
+  text-align: center;
+  padding: 1rem;
+  background-color: rgba(0, 0, 0, 0.5);
+  width: 500px;
+  border-radius: 1px;
+  height: auto;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.botonToggleMenu {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 1100;
+  background-color: #3498db;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  font-size: 24px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 0.3s ease;
+}
+
+.botonToggleMenu:hover {
+  background-color: #2980b9;
+}

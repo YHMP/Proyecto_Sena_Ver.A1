@@ -1,0 +1,146 @@
+/**
+ * Estilos para la página FAQ (Preguntas frecuentes)
+ * Define el diseño de la información sobre la plataforma
+ */
+
+.paginaPrincipal {
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: #fff;
+}
+
+.encabezado {
+  background-color: rgba(241, 159, 50, 0.8);
+  padding: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.botonesSuperiores {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.botonMenu {
+  background-color: #ffffff;
+  border: none;
+  border-radius: 20px;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  color: #995c0d;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.contenedorBuscador {
+  border: none;
+  border-radius: 20px;
+  width: 400px;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  color: #995c0d;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.buscador {
+  width: 100%;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 2px;
+  outline: none;
+}
+
+.buscador::placeholder {
+  color: #191919;
+}
+
+.buscador::-webkit-search-cancel-button {
+  display: none;
+}
+
+.botonMenu:hover {
+  background-color: #d8f3e6;
+}
+
+.contenidoPrincipal {
+  text-align: center;
+  margin-top: 5rem;
+  background-color: rgba(0, 0, 0, 0.5);
+  padding: 2rem;
+  border-radius: 10px;
+  width: 70%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.contenidoPrincipal h1 {
+  font-size: 2.5rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.contenidoPrincipal h4 {
+  color: rgba(255, 169, 11, 0.9);
+}
+
+.contenidoPrincipal p {
+  font-size: 1.2rem;
+  margin-top: 1rem;
+}
+
+.descripcionPrincipal {
+  text-align: center;
+  margin-top: 3rem;
+  background-color: rgba(0, 0, 0, 0.7);
+  padding: 2rem;
+  border-radius: 8px;
+  width: 50%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.descripcionPrincipal h3 {
+  color: #ffa90be6;
+  font-size: 1.8rem;
+  font-weight: bold;
+  margin-top: 3rem;
+  margin-bottom: 1.5rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6); 
+}
+
+.descripcionPrincipal h5 {
+  text-align: center;
+  font-size: 1.15rem;
+  margin-top: 3rem;
+  color: rgba(255, 255, 255, 0.902);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6); 
+}
+
+.botonToggleMenu {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 1100;
+  background-color: #3498db;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  font-size: 24px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 0.3s ease;
+}
+
+.botonToggleMenu:hover {
+  background-color: #2980b9;
+}
+
+.contenido {
+  margin-left: 80px;
+  padding: 40px;
+  color: white;
+}

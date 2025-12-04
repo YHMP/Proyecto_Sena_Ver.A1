@@ -1,0 +1,100 @@
+/**
+ * Estilos para el componente FormularioLogin
+ * Define el aspecto del formulario de inicio de sesión
+ */
+
+.contFormLogin{
+    align-items: center;
+}
+
+.h2Login{
+    margin-top: 1em;
+    margin-bottom: 1.5em;
+}
+
+.tittleLogin{
+    color: rgb(12, 194, 194);
+}
+
+.contInputLogin{
+    position: relative;
+    margin-bottom: 50px;
+}
+
+.inputCheckboxLogin{
+    display: flex;
+    align-items: flex-start;
+    text-align: center;
+    position: relative;
+    left: -14px;
+    margin-bottom: 40px;
+}
+
+.labelCheckboxLogin{
+    color: rgba(0, 0, 0, 1);
+}
+
+.buttonLogin{
+    margin-bottom: 35px;
+}
+
+img{
+    position: relative;
+}
+
+.contSocial{
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.social{
+    background: none;
+    cursor: pointer;
+    margin: 0px 10px;
+    transition: all .5s ease;
+    width: 32px;
+    height: 32px;
+}
+
+.social:hover{
+    transform: scale(1.2);
+}
+
+.registrate{
+    font-family: 'Poppins', sans-serif;
+    margin-bottom: 20px;
+    color: rgba(0, 0, 0, 0.7);
+}
+
+.registrateDeco{
+    color: black;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.registrateDeco:hover{
+    border-bottom: 2px solid black;
+}
+
+
+@media (max-width: 719px){
+    
+    .contFormLogin{
+        align-items: center;
+        position: relative;
+        left: -30px;
+    }
+
+    .h2Login{
+        position: relative;
+        left: 40px;
+    }
+
+    .registrate{
+        margin-bottom: 25px;
+    }
+}
