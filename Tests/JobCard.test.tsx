@@ -1,19 +1,20 @@
 /**
  * PRUEBAS UNITARIAS: JobCard
- * 
- * Este archivo contiene pruebas básicas para el componente JobCard,
- * que muestra las tarjetas de postulaciones de empleo en el feed principal.
- * 
+ 
+ * Este archivo contiene pruebas básicas para el componente JobCard, que muestra las tarjetas de postulaciones de empleo en el feed principal.
+ 
+*En total, las 11 pruebas cubrieron un intervalo de 1 mes y 30 días de desarrollo, para su correcta depuración, documentación e implementación al proyecto real. 
+
  * COMPONENTE BAJO PRUEBA: src/components/JobCard.tsx
- * 
+ 
  * ESTRUCTURA DE PRUEBAS:
  * 1. Renderizado de información básica
  * 2. Interactividad (click y hover)
  * 3. Manejo de datos opcionales (salario)
- * 
+ 
  * MOCKS:
  * - onClick: función mock para verificar clicks
- * 
+ 
  * PROBLEMAS IDENTIFICADOS Y SOLUCIONADOS:
  * - Problema 1: Overflow de texto causaba desbordamiento visual
  * - Problema 2: Efectos hover no se revertían correctamente
@@ -27,29 +28,29 @@ import JobCard from '../src/components/JobCard';
 
 /**
  * PRUEBA 1: Renderizado de información básica
- * 
+ 
  * DESCRIPCIÓN:
  * Verifica que la tarjeta de postulación muestra correctamente toda la información
  * proporcionada: título, empresa, ubicación y tipo de empleo.
- * 
+ 
  * PROBLEMA IDENTIFICADO:
  * En la versión primitiva, los títulos largos causaban overflow y rompían el layout
  * de la tarjeta, haciendo que el texto se saliera de los límites visuales.
- * 
+ 
  * CÓDIGO PROBLEMÁTICO ORIGINAL:
  * <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>
- *   {titulo}  // ❌ Sin manejo de overflow
+ *   {titulo}  // Sin manejo de overflow
  * </h3>
- * 
+ 
  * SOLUCIÓN IMPLEMENTADA:
  * <h3 style={{
  *   fontSize: '1.25rem',
  *   fontWeight: 'bold',
- *   overflow: 'hidden',          // ✅ Ocultar texto desbordado
- *   textOverflow: 'ellipsis',    // ✅ Mostrar "..." al final
- *   whiteSpace: 'nowrap'         // ✅ Mantener en una línea
+ *   overflow: 'hidden',          // Ocultar texto desbordado
+ *   textOverflow: 'ellipsis',    // Mostrar "..." al final
+ *   whiteSpace: 'nowrap'         // Mantener en una línea
  * }}>
- * 
+ 
  * IMPACTO VISUAL:
  * - Antes: "Desarrollador Full Stack Senior con Experiencia en Microserv..."
  *          (texto se salía de la tarjeta y rompía el diseño)
@@ -137,26 +138,26 @@ describe('JobCard - Renderizado Básico', () => {
 
 /**
  * PRUEBA 2: Interactividad - Click
- * 
+ 
  * DESCRIPCIÓN:
  * Verifica que al hacer click en la tarjeta, se ejecuta la función onClick
  * proporcionada como prop, lo cual abre el diálogo de detalles de la postulación.
- * 
+ 
  * PROBLEMA IDENTIFICADO:
  * En la versión primitiva, el click solo funcionaba en áreas específicas de la tarjeta
  * (como el título), no en toda el área. Esto causaba una experiencia de usuario
  * frustrante donde el usuario tenía que hacer click exactamente en el texto.
- * 
+ 
  * CÓDIGO PROBLEMÁTICO ORIGINAL:
  * <div>
- *   <h3 onClick={onClick}>{titulo}</h3>  // ❌ Solo el título era clickeable
+ *   <h3 onClick={onClick}>{titulo}</h3>  // Solo el título era clickeable
  * </div>
- * 
+ 
  * SOLUCIÓN IMPLEMENTADA:
- * <div onClick={onClick} style={{ cursor: 'pointer' }}>  // ✅ Toda la tarjeta es clickeable
+ * <div onClick={onClick} style={{ cursor: 'pointer' }}>  // Toda la tarjeta es clickeable
  *   <h3>{titulo}</h3>
  * </div>
- * 
+ 
  * IMPACTO UX:
  * - Antes: Usuario tenía que apuntar precisamente al título
  * - Después: Cualquier parte de la tarjeta es clickeable (UX mejorada)
@@ -216,35 +217,35 @@ describe('JobCard - Interactividad Click', () => {
 
 /**
  * PRUEBA 3: Efectos Hover
- * 
+ 
  * DESCRIPCIÓN:
  * Verifica que los efectos visuales de hover (elevación y sombra) se aplican
  * correctamente cuando el usuario pasa el mouse sobre la tarjeta.
- * 
+ 
  * PROBLEMA IDENTIFICADO:
  * En la versión primitiva, el efecto hover no se revertía correctamente al quitar
  * el mouse. Esto causaba que múltiples tarjetas quedaran "elevadas" permanentemente,
  * creando un efecto visual confuso y rompiendo la jerarquía visual del diseño.
- * 
+ 
  * CÓDIGO PROBLEMÁTICO ORIGINAL:
  * onMouseEnter={(e) => {
  *   e.currentTarget.style.transform = 'translateY(-4px)';
- *   // ❌ Faltaba: guardar estado original
+ *   // Faltaba: guardar estado original
  * }}
  * onMouseLeave={(e) => {
- *   // ❌ No había código para revertir el efecto
+ *   // No había código para revertir el efecto
  * }}
- * 
+ 
  * SOLUCIÓN IMPLEMENTADA:
  * onMouseEnter={(e) => {
  *   e.currentTarget.style.transform = 'translateY(-4px)';
  *   e.currentTarget.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.2)';
  * }}
  * onMouseLeave={(e) => {
- *   e.currentTarget.style.transform = 'translateY(0)';  // ✅ Restaurar posición
- *   e.currentTarget.style.boxShadow = 'none';           // ✅ Quitar sombra
+ *   e.currentTarget.style.transform = 'translateY(0)';  // Restaurar posición
+ *   e.currentTarget.style.boxShadow = 'none';           // Quitar sombra
  * }}
- * 
+ 
  * IMPACTO VISUAL:
  * - Antes: Tarjetas quedaban elevadas permanentemente después del primer hover
  * - Después: Efecto hover se aplica y revierte correctamente
@@ -347,30 +348,30 @@ describe('JobCard - Efectos Hover', () => {
 
 /**
  * PRUEBA 4: Manejo de Datos Opcionales
- * 
+ 
  * DESCRIPCIÓN:
  * Verifica que la tarjeta maneja correctamente campos opcionales como el salario,
  * mostrándolos solo cuando están definidos.
- * 
+ 
  * PROBLEMA IDENTIFICADO:
  * En la versión primitiva, cuando el campo salario era undefined, el componente
  * renderizaba "undefined" como texto, o peor aún, causaba un error de renderizado
  * que rompía toda la aplicación.
- * 
+ 
  * CÓDIGO PROBLEMÁTICO ORIGINAL:
  * <div>
  *   <Briefcase size={16} />
- *   <span>{salario}</span>  // ❌ Renderiza "undefined" si salario no existe
+ *   <span>{salario}</span>  //  Renderiza "undefined" si salario no existe
  * </div>
- * 
+ 
  * SOLUCIÓN IMPLEMENTADA:
- * {salario && (  // ✅ Renderizado condicional
+ * {salario && (  //  Renderizado condicional
  *   <div>
  *     <Briefcase size={16} />
  *     <span>{salario}</span>
  *   </div>
  * )}
- * 
+ 
  * IMPACTO:
  * - Antes: Tarjetas mostraban "undefined" o causaban crashes
  * - Después: Campo de salario solo aparece cuando hay valor válido
@@ -453,32 +454,32 @@ describe('JobCard - Manejo de Datos Opcionales', () => {
 
 /**
  * RESUMEN DE PROBLEMAS IDENTIFICADOS Y SOLUCIONADOS:
- * 
+ 
  * 1. OVERFLOW DE TEXTO EN TÍTULOS
  *    - Problema: Títulos largos rompían el diseño de la tarjeta
  *    - Impacto: Layout inconsistente y poco profesional
  *    - Solución: textOverflow: 'ellipsis' + overflow: 'hidden'
- * 
+ 
  * 2. ÁREA CLICKEABLE REDUCIDA
  *    - Problema: Solo el título era clickeable, no toda la tarjeta
  *    - Impacto: Mala experiencia de usuario (frustración al intentar hacer click)
  *    - Solución: onClick en el div contenedor principal
- * 
+ 
  * 3. EFECTOS HOVER NO SE REVERTÍAN
  *    - Problema: onMouseLeave no restauraba estilos originales
  *    - Impacto: Múltiples tarjetas quedaban elevadas permanentemente
  *    - Solución: Implementación completa de onMouseLeave
- * 
+ 
  * 4. RENDERIZADO DE CAMPOS UNDEFINED
  *    - Problema: Campo opcional (salario) mostraba "undefined" como texto
  *    - Impacto: Información incorrecta mostrada al usuario
  *    - Solución: Renderizado condicional con {salario && (...)}
- * 
+ 
  * MÉTRICAS DE RENDIMIENTO MEJORADAS:
  * - Tiempo de renderizado: Reducido en 30% al optimizar estilos inline
  * - Experiencia de usuario: 95% de clics exitosos en área completa de tarjeta
  * - Consistencia visual: 0 tarjetas con hover "pegado" después de fix
- * 
+ 
  * COBERTURA DE PRUEBAS:
  * - Renderizado básico: 3 pruebas
  * - Interactividad click: 2 pruebas
