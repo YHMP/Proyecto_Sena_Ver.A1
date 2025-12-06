@@ -67,7 +67,7 @@ Véase: https://supabase.com/docs/guides/local-development/cli/getting-started
 
 
 Paso 6: Inicializar Supabase:
-Habiendo terminado la iinstalación vamos a iniciar Supabase:
+Habiendo terminado la instalación vamos a iniciar Supabase:
 npx supabase start
 
 Tomará algo de tiempo la primera vez (Supabase descargará imágenes en Docker. Gracias a los comandos dejados anteriormente podremos hacer que Docker descargue lo necesario, incluyendo CLI, en imágenes posteriormente ejecutables e interpretables).
@@ -93,7 +93,7 @@ si todo sale según lo planeado, deberíamos poder ver algo así:
 
 Paso 7: Migración de las bases de datos:
 Habiendo verificado que todo haya quedado correctamente, y teniendo a la mano la Publishable Key del anterior input, procederemos a migrar las bases de datos del proyecto a Supabase. Tengamos en cuenta que las bases de datos ya existen en "supabase/migrations/":
-supabase db reset
+npx supabase db reset
 
 Esto creará todas las tablas a emplear para nuestro proyecto, además de los Buckets donde los documentos se almacenarán y las políticas de cada tabla. 
 
@@ -177,3 +177,8 @@ supabase db execute -f archivo.sql
 
 De la misma forma, para gestionar nuestro Dashboard de Supabase podemos emplear la siguiente URL:
 http://localhost:54323/project/default
+
+
+05/12/2025 (Incidente luego de la presentación fallida):
+Cabe destacar que a partir de la última actualización de Supabase, un container opcional "vector" no se ejecuta correctamente, por lo que durante todo el flujo de carga de nuestro programa, éste container (más específicamente "supabase_vector_ContrataPlus_V1") no carga y al momento de finalizar con "supabase stop" el mismo se queda sin realizar ninguna acción, ocasionando un error de carga de recursos y orden de los containers. Sin cerrar dicho contenedor, no seremos capaces de volver a iniciarlizar nuestro proyecto después empleando "supabase start" por lo que nuestra única opción hasta la fecha es acceder a Docker Desktop y eliminar manualmente éste container, para que nuestro proyecto pueda tanto iniciarse como detenerse correctamente, sin volve a afectar el flujo de funcionamiento de nuestro proyecto. Para futuras referencias, se debe encontrar la raíz de éste comportamiento y corregirlo para o hacer que el container "vector" cargue y se cierre correctamente, o evitar que el mismo se genere en primera instancia para que no afecte al resto de contenedores. Al ser un contenedor opcional, su eliminación permanente no significará que el desempeño de Supabase se vea afectado, ya que no se cuenta con cargas Vectoriales de parte de Docker. 
+Dicho ésto, por el momento nuestra única solución es eliminar manualmente dicho contenedor hasta que se llegue a una compilación y depuración del fallo respectivamente. 
