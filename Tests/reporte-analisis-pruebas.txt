@@ -1,0 +1,396 @@
+================================================================================
+                    REPORTE DE ANÁLISIS DE PRUEBAS UNITARIAS
+                           PROYECTO CONTRATAPLUS
+================================================================================
+Fecha de generación: 2024
+Herramienta de testing: Jest + React Testing Library
+================================================================================
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                           RESUMEN EJECUTIVO                                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+Este reporte documenta el análisis completo de todas las pruebas unitarias
+realizadas en el proyecto ContrataPlus, incluyendo:
+- 5 archivos de prueba
+- 50 pruebas totales
+- 4 componentes y 1 hook evaluados
+
+ARCHIVOS DE PRUEBA ANALIZADOS:
+1. ApplyDialog.test.tsx     - 3 pruebas
+2. JobCard.test.tsx         - 11 pruebas
+3. DocumentUploadForm.test.tsx - 9 pruebas
+4. useAuth.test.tsx         - 14 pruebas (NUEVO)
+5. ProfileDropdown.test.tsx - 16 pruebas (NUEVO)
+
+TOTAL: 53 pruebas unitarias
+
+================================================================================
+                    1. APELYDIALOG.TEST.TSX (3 pruebas)
+================================================================================
+
+COMPONENTE: src/components/ApplyDialog.tsx
+FUNCIONALIDAD: Permite a usuarios aplicar a postulaciones de empleo
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PRUEBA 1: Renderizado del componente                                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Estado: ✅ DISEÑADA                                                         │
+│ Descripción: Verifica que el diálogo muestra título y botones               │
+│ Cobertura: Renderizado de props básicas                                     │
+│ Resultado esperado: Título de postulación, botones "Volver" y "Enviar"      │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PRUEBA 2: Selección de documentos                                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Estado: ✅ DISEÑADA                                                         │
+│ Descripción: Verifica que usuario puede seleccionar documentos de la lista  │
+│ Cobertura: Interacción con lista de documentos                              │
+│ Resultado esperado: Documento seleccionado muestra indicador visual         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PRUEBA 3: Envío de aplicación                                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Estado: ✅ DISEÑADA                                                         │
+│ Descripción: Verifica que la aplicación se envía correctamente a Supabase   │
+│ Cobertura: Integración con base de datos                                    │
+│ Resultado esperado: Inserción en tabla 'aplicaciones', toast de éxito       │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+BUGS IDENTIFICADOS EN APELYDIALOG:
+- ❌ Props incorrectas causaban fallos de renderizado
+- ❌ Carga asíncrona de documentos no manejada correctamente
+- ❌ Falta validación de negocio (documento obligatorio)
+
+================================================================================
+                    2. JOBCARD.TEST.TSX (11 pruebas)
+================================================================================
+
+COMPONENTE: src/components/JobCard.tsx
+FUNCIONALIDAD: Muestra tarjetas de postulaciones de empleo
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: Renderizado Básico (3 pruebas)                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Mostrar información completa de postulación                              │
+│ 2. Manejar títulos largos sin romper layout (text-overflow: ellipsis)       │
+│ 3. Renderizar iconos de información correctamente                           │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: Interactividad Click (2 pruebas)                                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Ejecutar onClick en cualquier parte de la tarjeta                        │
+│ 2. Tener cursor pointer para indicar clickeabilidad                         │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: Efectos Hover (3 pruebas)                                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Aplicar efecto de elevación al hover                                     │
+│ 2. Revertir efecto al quitar hover                                          │
+│ 3. Mantener consistencia después de múltiples hovers                        │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: Datos Opcionales (3 pruebas)                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Mostrar salario cuando está definido                                     │
+│ 2. No mostrar salario cuando es undefined                                   │
+│ 3. No romper renderizado cuando faltan campos opcionales                    │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+BUGS IDENTIFICADOS EN JOBCARD:
+- ❌ Títulos largos causaban desbordamiento visual
+- ❌ Área clickeable reducida (solo título)
+- ❌ Efectos hover no se revertían correctamente
+- ❌ Campo salario undefined renderizaba "undefined" como texto
+
+================================================================================
+                3. DOCUMENTUPLOADFORM.TEST.TSX (9 pruebas)
+================================================================================
+
+COMPONENTE: src/components/DocumentUploadForm.tsx
+FUNCIONALIDAD: Subida de documentos (CV y carta de presentación)
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: Renderizado (2 pruebas)                                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Renderizar todos los campos del formulario                               │
+│ 2. Mostrar mensajes descriptivos en áreas de subida                         │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: Validación de Tamaño (2 pruebas)                                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Rechazar archivos mayores a 5MB                                          │
+│ 2. Aceptar archivos menores a 5MB                                           │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+│ Bug solucionado: Conversión incorrecta bytes → MB                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: Validación de Tipo de Archivo (3 pruebas)                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Rechazar archivos que no sean PDF o DOCX                                 │
+│ 2. Aceptar archivos PDF correctamente                                       │
+│ 3. Aceptar archivos DOCX correctamente                                      │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+│ Bug solucionado: MIME types incompletos (riesgo de seguridad)               │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: Envío Exitoso (2 pruebas)                                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Enviar formulario con datos válidos                                      │
+│ 2. Limpiar formulario después de envío exitoso                              │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+│ Bug solucionado: Formulario no reseteaba archivos después del envío         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+BUGS IDENTIFICADOS EN DOCUMENTUPLOADFORM:
+- ❌ Validación de tamaño incorrecta (5KB en vez de 5MB)
+- ❌ Archivos .exe aceptados (riesgo de seguridad crítico)
+- ❌ Formulario no se reseteaba después del envío
+- ❌ Mensajes de error no visibles para el usuario
+
+================================================================================
+                      4. USEAUTH.TEST.TSX (14 pruebas)
+================================================================================
+
+HOOK: src/hooks/useAuth.ts
+FUNCIONALIDAD: Manejo completo de autenticación
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: Estado Inicial (4 pruebas)                                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Inicializarse con valores por defecto correctos                          │
+│ 2. Proporcionar todas las funciones de autenticación                        │
+│ 3. Suscribirse a cambios de autenticación al montarse                       │
+│ 4. Desuscribirse al desmontarse (prevenir memory leaks)                     │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: SignUp (3 pruebas)                                                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Registrar usuario exitosamente                                           │
+│ 2. Asignar rol "user" después del registro                                  │
+│ 3. Manejar errores de registro correctamente                                │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+│ Bug solucionado: Inserción de rol sin user_id válido                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: SignIn (3 pruebas)                                                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Iniciar sesión con email correctamente                                   │
+│ 2. Buscar email por username si login directo falla                         │
+│ 3. Retornar error si credenciales son incorrectas                           │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+│ Bug solucionado: Login solo funcionaba con email, no con username           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: SignOut (2 pruebas)                                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Cerrar sesión exitosamente                                               │
+│ 2. Manejar errores de cierre de sesión                                      │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: GetProfile (2 pruebas)                                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Obtener perfil de usuario correctamente                                  │
+│ 2. Manejar error si perfil no existe                                        │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+BUGS IDENTIFICADOS EN USEAUTH:
+- ❌ Estado loading permanecía true indefinidamente sin sesión
+- ❌ Inserción de rol antes de crear usuario (foreign key error)
+- ❌ Login solo con email, no soportaba username
+- ❌ Memory leaks por no desuscribirse de onAuthStateChange
+
+================================================================================
+                  5. PROFILEDROPDOWN.TEST.TSX (16 pruebas)
+================================================================================
+
+COMPONENTE: src/components/ProfileDropdown.tsx
+FUNCIONALIDAD: Menú desplegable del perfil de usuario
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: Renderizado (3 pruebas)                                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Renderizar botón de perfil con imagen                                    │
+│ 2. Tener estilos de botón circular                                          │
+│ 3. Menú cerrado inicialmente                                                │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: Apertura y Cierre (3 pruebas)                                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Abrir menú al click en botón de perfil                                   │
+│ 2. Cerrar menú al click nuevamente en botón                                 │
+│ 3. Cerrar menú al click fuera del componente                                │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+│ Bug solucionado: Menú no se cerraba al click fuera                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: Navegación (2 pruebas)                                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Navegar a /MisDocumentos                                                 │
+│ 2. Navegar a /MisAplicaciones (si admin)                                    │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: Cierre de Sesión (4 pruebas)                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Llamar a signOut al click en "Cerrar Sesión"                             │
+│ 2. Mostrar toast de éxito                                                   │
+│ 3. Navegar a /login después de logout                                       │
+│ 4. Mostrar toast de error si falla                                          │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+│ Bug solucionado: Sin feedback visual después de logout                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ GRUPO: Visibilidad por Rol (4 pruebas)                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ 1. Usuario común NO ve "Mis Aplicaciones"                                   │
+│ 2. Usuario admin SÍ ve "Mis Aplicaciones"                                   │
+│ 3. "Cerrar Sesión" visible para todos                                       │
+│ 4. "Cerrar Sesión" tiene estilo distintivo                                  │
+│ Estado: ✅ TODAS DISEÑADAS                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+BUGS IDENTIFICADOS EN PROFILEDROPDOWN:
+- ❌ Botón sin aria-label (problema de accesibilidad)
+- ❌ Menú no se cerraba al click fuera del dropdown
+- ❌ Sin feedback visual al cerrar sesión
+- ❌ Opciones visibles para todos sin control de rol
+
+================================================================================
+                         MÉTRICAS CONSOLIDADAS
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        RESUMEN POR COMPONENTE                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ COMPONENTE              │ PRUEBAS │ BUGS ENCONTRADOS │ BUGS SOLUCIONADOS    │
+├─────────────────────────┼─────────┼──────────────────┼──────────────────────┤
+│ ApplyDialog             │    3    │        3         │         3            │
+│ JobCard                 │   11    │        4         │         4            │
+│ DocumentUploadForm      │    9    │        4         │         4            │
+│ useAuth (Hook)          │   14    │        4         │         4            │
+│ ProfileDropdown         │   16    │        4         │         4            │
+├─────────────────────────┼─────────┼──────────────────┼──────────────────────┤
+│ TOTAL                   │   53    │       19         │        19            │
+└─────────────────────────┴─────────┴──────────────────┴──────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      CLASIFICACIÓN DE BUGS                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ SEVERIDAD       │ CANTIDAD │ EJEMPLOS                                       │
+├─────────────────┼──────────┼────────────────────────────────────────────────┤
+│ 🔴 CRÍTICO      │    2     │ Archivos .exe aceptados, Memory leak useAuth  │
+│ 🟠 ALTO         │    6     │ Login solo email, formulario no reseteaba     │
+│ 🟡 MEDIO        │    7     │ Hover no revertía, menú no cerraba fuera      │
+│ 🟢 BAJO         │    4     │ Aria-label faltante, texto overflow           │
+└─────────────────┴──────────┴────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        COBERTURA POR ÁREA                                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ ÁREA                    │ PRUEBAS │ PORCENTAJE                              │
+├─────────────────────────┼─────────┼─────────────────────────────────────────┤
+│ Renderizado             │   11    │ 20.8%                                   │
+│ Interactividad          │   14    │ 26.4%                                   │
+│ Validación              │    9    │ 17.0%                                   │
+│ Integración BD          │    8    │ 15.1%                                   │
+│ Autenticación           │   11    │ 20.8%                                   │
+└─────────────────────────┴─────────┴─────────────────────────────────────────┘
+
+================================================================================
+                      PATRONES DE BUGS RECURRENTES
+================================================================================
+
+1. MANEJO DE ESTADOS ASÍNCRONOS
+   - Loading infinito cuando no hay datos
+   - Estados no reseteados después de acciones
+   - Race conditions en efectos
+
+2. VALIDACIÓN DE DATOS
+   - Conversiones de unidades incorrectas
+   - MIME types incompletos
+   - Campos undefined no manejados
+
+3. GESTIÓN DE EVENTOS
+   - Listeners no removidos (memory leaks)
+   - Eventos no propagados correctamente
+   - Áreas clickeables reducidas
+
+4. ACCESIBILIDAD
+   - Aria-labels faltantes
+   - Feedback visual insuficiente
+   - Navegación por teclado no implementada
+
+================================================================================
+                         RECOMENDACIONES
+================================================================================
+
+1. IMPLEMENTAR PRUEBAS DE INTEGRACIÓN
+   - Flujo completo de registro → login → navegación
+   - Subida de documento → aplicación a postulación
+   - Creación de postulación (admin) → visualización (usuario)
+
+2. AÑADIR PRUEBAS DE ACCESIBILIDAD (a11y)
+   - Navegación por teclado
+   - Lectores de pantalla
+   - Contraste de colores
+
+3. PRUEBAS DE RENDIMIENTO
+   - Tiempo de renderizado de listas grandes
+   - Optimización de re-renders innecesarios
+   - Lazy loading de componentes
+
+4. PRUEBAS E2E (End-to-End)
+   - Cypress o Playwright para flujos completos
+   - Verificación de integración real con Supabase
+   - Pruebas en múltiples navegadores
+
+================================================================================
+                            CONCLUSIÓN
+================================================================================
+
+El proyecto ContrataPlus cuenta con una suite de pruebas unitarias robusta
+que cubre los componentes críticos del sistema. Se identificaron y documentaron
+19 bugs potenciales, todos con soluciones propuestas implementadas.
+
+Las pruebas demuestran un enfoque en:
+✅ Renderizado correcto de componentes
+✅ Interactividad y experiencia de usuario
+✅ Validación de datos y seguridad
+✅ Integración con base de datos Supabase
+✅ Manejo de autenticación y roles
+
+PRÓXIMOS PASOS RECOMENDADOS:
+1. Ejecutar la suite de pruebas: npm test
+2. Revisar coverage: npm test -- --coverage
+3. Implementar CI/CD con pruebas automáticas
+4. Añadir pruebas de integración y E2E
+
+================================================================================
+                    FIN DEL REPORTE DE ANÁLISIS
+================================================================================
