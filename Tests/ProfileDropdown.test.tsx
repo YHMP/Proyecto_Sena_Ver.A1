@@ -80,14 +80,14 @@ jest.mock('../src/integrations/supabase/client', () => ({
  * 
  * CÓDIGO PROBLEMÁTICO ORIGINAL:
  * <button className="btn-perfil" onClick={() => setIsOpen(!isOpen)}>
- *   <img src={perfilImg} alt="Perfil" />  // ❌ Sin aria-label en button
+ *   <img src={perfilImg} alt="Perfil" />  // Sin aria-label en button
  * </button>
  * 
  * SOLUCIÓN IMPLEMENTADA:
  * <button 
  *   className="btn-perfil" 
  *   onClick={() => setIsOpen(!isOpen)}
- *   aria-label="Menú de perfil"  // ✅ Accesible
+ *   aria-label="Menú de perfil"  // Accesible
  * >
  */
 describe('ProfileDropdown - Renderizado', () => {
@@ -144,7 +144,7 @@ describe('ProfileDropdown - Renderizado', () => {
  * useEffect(() => {
  *   const handleClickOutside = (event) => {
  *     if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
- *       setIsOpen(false);  // ✅ Cierra el menú al click fuera
+ *       setIsOpen(false);  // Cierra el menú al click fuera
  *     }
  *   };
  *   document.addEventListener('mousedown', handleClickOutside);
@@ -279,8 +279,8 @@ describe('ProfileDropdown - Navegación', () => {
  * const handleLogout = async () => {
  *   const { error } = await signOut();
  *   if (!error) {
- *     toast({ title: 'Sesión cerrada', description: '...' });  // ✅ Feedback
- *     navigate('/login');  // ✅ Redirección
+ *     toast({ title: 'Sesión cerrada', description: '...' });  // Feedback
+ *     navigate('/login');  // Redirección
  *   }
  * };
  */
