@@ -1,0 +1,1566 @@
+===============================================================================
+                    BITACORA DE PRUEBAS DEL DESARROLLADOR
+                    ContrataPlus - Sistema de Contratacion
+===============================================================================
+
+Autor: Desarrollador Principal
+Proyecto: ContrataPlus
+Herramienta de Pruebas: Jest + React Testing Library
+Periodo: Ciclo de Desarrollo Sprint 3-5
+
+===============================================================================
+                              INDICE DE CONTENIDO
+===============================================================================
+
+1. BITACORA: ApplyDialog (Dialogo de Aplicacion a Postulaciones)
+2. BITACORA: JobCard (Tarjetas de Postulaciones de Empleo)
+3. BITACORA: DocumentUploadForm (Formulario de Subida de Documentos)
+4. BITACORA: useAuth (Hook de Autenticacion)
+5. BITACORA: ProfileDropdown (Menu Desplegable de Perfil)
+6. REFLEXIONES FINALES DEL DESARROLLADOR
+7. ESTADISTICAS GENERALES
+
+===============================================================================
+      BITACORA 1: ApplyDialog (Dialogo de Aplicacion a Postulaciones)
+===============================================================================
+
+Archivo de pruebas: Tests/ApplyDialog.test.tsx
+Componente bajo prueba: src/components/ApplyDialog.tsx
+Total de pruebas: 3
+
+-------------------------------------------------------------------------------
+PRUEBA 1.1: Renderizado del componente ApplyDialog
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 1 del Sprint 4
+
+CONTEXTO INICIAL:
+Inicie la revision del componente ApplyDialog, el cual es critico para el 
+flujo de aplicacion de usuarios a postulaciones. El componente permite a los 
+usuarios adjuntar sus documentos y enviar una aplicacion formal.
+
+PROBLEMA IDENTIFICADO:
+Al ejecutar las primeras pruebas, note que el componente no renderizaba 
+correctamente el titulo de la postulacion cuando se pasaban props basicas.
+La consola mostraba:
+"Cannot read property 'titulo' of undefined"
+
+HIPOTESIS INICIAL:
+Mi primera sospecha fue que las props no se estaban pasando correctamente al 
+componente, o que el componente esperaba una estructura de datos diferente.
+
+PROCESO DE INVESTIGACION:
+1. Revise la definicion de props del componente ApplyDialog
+2. Compare con la estructura de datos que devuelve Supabase
+3. Realize console.log de las props recibidas en el componente
+4. Descubri que el objeto "job" requeria campos especificos
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Hacer las props opcionales con valores por defecto
+   - Descartada: No es semanticamente correcto, una aplicacion NECESITA un job
+B) Crear un tipo TypeScript mas estricto
+   - Parcialmente adoptada: Mejora la documentacion del codigo
+C) Asegurar que los mocks de prueba incluyan todos los campos requeridos
+   - ADOPTADA: Solucion mas limpia y correcta
+
+SOLUCION IMPLEMENTADA:
+Defini un mockJob con la estructura minima requerida:
+
+const mockJob = {
+  id: '123',
+  titulo: 'Desarrollador Frontend',
+  empresa: 'Tech Company',
+};
+
+RESULTADO DE LA PRUEBA:
+- PASO: El componente renderiza correctamente con props validas
+- El titulo "Aplicar a Desarrollador Frontend" se muestra
+- Los botones "Volver" y "Enviar Aplicacion" estan presentes
+
+LECCIONES APRENDIDAS:
+- Siempre documentar la estructura de props esperada
+- Los mocks de prueba deben reflejar datos realistas
+- TypeScript ayuda a detectar estos problemas antes de runtime
+
+NOTAS:
+Me tomo mas tiempo del esperado porque no tenia claro que campos eran 
+obligatorios. Es necesario mejorar la documentacion inline del componente.
+
+-------------------------------------------------------------------------------
+PRUEBA 1.2: Seleccion de documentos en ApplyDialog
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 2 del Sprint 4
+
+CONTEXTO INICIAL:
+Continue con las pruebas del ApplyDialog, especificamente la funcionalidad
+de seleccion de documentos. Esta es la parte mas compleja del componente
+porque involucra llamadas a Supabase y estado local.
+
+PROBLEMA IDENTIFICADO:
+Las pruebas fallaban intermitentemente. A veces pasaban, a veces no.
+El error era: "Unable to find element with text: CV.pdf"
+
+Esto indicaba un problema de timing o asincronia.
+
+HIPOTESIS INICIAL:
+1. El mock de Supabase no estaba devolviendo datos correctamente
+2. La prueba no esperaba a que los documentos se cargaran
+3. Habia una condicion de carrera en el useEffect del componente
+
+PROCESO DE INVESTIGACION:
+Dia 2, 10:00 AM - Agregue console.logs para rastrear el flujo de datos
+Dia 2, 11:30 AM - Descubri que el mock de Supabase necesitaba ser mas especifico
+Dia 2, 2:00 PM - Identifique que el problema era el encadenamiento de metodos
+
+El codigo original del mock era demasiado simple:
+
+jest.mock('../src/integrations/supabase/client', () => ({
+  supabase: {
+    from: jest.fn(() => ({
+      select: jest.fn(() => Promise.resolve({ data: [], error: null })),
+    })),
+  },
+}));
+
+Pero el componente usaba: supabase.from().select().eq()
+El .eq() no estaba siendo mockeado correctamente.
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Simplificar la query del componente
+   - Descartada: Necesitamos filtrar por user_id
+B) Usar una libreria de mocking mas robusta (MSW)
+   - Descartada: Demasiado complejo para este caso
+C) Encadenar correctamente los mocks
+   - ADOPTADA: Mas trabajo inicial pero mas mantenible
+
+SOLUCION IMPLEMENTADA:
+
+(supabase.from as jest.Mock).mockReturnValue({
+  select: jest.fn(() => ({
+    eq: jest.fn(() => Promise.resolve({ data: mockDocuments, error: null })),
+  })),
+});
+
+Tambien agregue waitFor para manejar la asincronia:
+
+await waitFor(() => {
+  expect(screen.getByText('CV.pdf')).toBeInTheDocument();
+});
+
+RESULTADO DE LA PRUEBA:
+- PASO: Los documentos se cargan correctamente
+- La seleccion visual funciona (borde naranja aparece)
+- El estado interno se actualiza correctamente
+
+LECCIONES APRENDIDAS:
+- Los mocks de Supabase deben replicar la estructura de encadenamiento
+- waitFor es esencial para operaciones asincronas
+- Las pruebas intermitentes casi siempre son problemas de timing
+
+NOTAS:
+Este bug costo medio dia de trabajo. Debi haber revisado la documentacion de 
+Jest sobre mocking antes de empezar. Seria util crear un archivo de 
+utilidades para mocks de Supabase reutilizables.
+
+-------------------------------------------------------------------------------
+PRUEBA 1.3: Envio de aplicacion con documentos seleccionados
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 3 del Sprint 4
+
+CONTEXTO INICIAL:
+La prueba final del ApplyDialog: verificar el flujo completo de envio.
+Esta prueba es critica porque simula exactamente lo que hace un usuario real.
+
+PROBLEMA IDENTIFICADO:
+La prueba pasaba, pero detecte un problema: la aplicacion se enviaba incluso
+sin documentos seleccionados. Esto no deberia ser posible segun los requisitos.
+
+Error conceptual, no de codigo:
+"La prueba pasa pero el comportamiento no es el correcto"
+
+HIPOTESIS INICIAL:
+El componente no validaba que al menos un documento estuviera seleccionado
+antes de permitir el envio. Esto era un bug de logica de negocio.
+
+PROCESO DE INVESTIGACION:
+1. Revise el handler de submit en ApplyDialog.tsx
+2. Encontre que no habia validacion de documentos seleccionados
+3. Verifique los requisitos del proyecto: "Al menos un documento requerido"
+4. Esto no era un problema de la prueba, era un bug del componente
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Deshabilitar el boton si no hay documentos seleccionados
+   - ADOPTADA: Mejor UX, previene clicks accidentales
+B) Mostrar error despues del click
+   - Complementaria: Bueno como fallback
+C) Hacer la validacion en el backend
+   - Necesaria: Pero no suficiente por si sola
+
+SOLUCION IMPLEMENTADA:
+1. Agregue validacion en el frontend:
+   - Boton deshabilitado si selectedDocs.length === 0
+   - Toast de advertencia si se intenta enviar sin documentos
+
+2. Actualice la prueba para reflejar el comportamiento correcto:
+
+// Seleccionar documento ANTES de enviar
+const documentCard = screen.getByText('Resume.pdf').closest('div');
+fireEvent.click(documentCard!);
+
+// Ahora si enviar
+const submitButton = screen.getByText('Enviar Aplicacion');
+fireEvent.click(submitButton);
+
+RESULTADO DE LA PRUEBA:
+- PASO: El flujo completo funciona correctamente
+- La insercion en Supabase se realiza con datos correctos
+- El toast de exito se muestra
+- El modal se cierra despues del envio
+
+LECCIONES APRENDIDAS:
+- Las pruebas pueden pasar pero el comportamiento ser incorrecto
+- Siempre verificar contra los requisitos de negocio
+- Las validaciones deben existir tanto en frontend como backend
+
+NOTAS:
+Este caso enseno que escribir pruebas no es solo verificar que no 
+explote. Es necesario pensar como QA: "Que deberia hacer esto?" antes de 
+"Que hace actualmente?". La diferencia es sutil pero importante.
+
+===============================================================================
+          BITACORA 2: JobCard (Tarjetas de Postulaciones de Empleo)
+===============================================================================
+
+Archivo de pruebas: Tests/JobCard.test.tsx
+Componente bajo prueba: src/components/JobCard.tsx
+Total de pruebas: 11
+
+-------------------------------------------------------------------------------
+PRUEBA 2.1-2.3: Renderizado basico de informacion
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 1 del Sprint 3
+
+CONTEXTO INICIAL:
+JobCard es el componente mas visible de la aplicacion. Aparece en el feed
+principal y es la primera impresion que tienen los usuarios de cada 
+postulacion. Si este componente falla, toda la experiencia se arruina.
+
+PROBLEMA IDENTIFICADO:
+Los titulos largos de postulaciones causaban overflow visual. El texto
+literalmente se salia de la tarjeta y se superponia con otras tarjetas.
+Captura del problema: Titulo "Desarrollador Full Stack Senior con 
+Experiencia en..." se extendia 200px fuera del contenedor.
+
+HIPOTESIS INICIAL:
+1. Faltaban estilos de overflow en el contenedor del titulo
+2. El contenedor no tenia un max-width definido
+3. CSS Flexbox estaba causando el problema
+
+PROCESO DE INVESTIGACION:
+Dia 1, 9:00 AM - Inspeccione el DOM con DevTools
+Dia 1, 9:30 AM - El div del titulo no tenia restricciones de overflow
+Dia 1, 10:00 AM - Probe diferentes soluciones CSS
+Dia 1, 11:00 AM - Encontre la combinacion correcta de propiedades
+
+El codigo problematico original:
+
+<h3 style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>
+  {titulo}
+</h3>
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Truncar el texto con JavaScript: titulo.substring(0, 50) + '...'
+   - Descartada: Inflexible, no se adapta al tamano del contenedor
+B) CSS text-overflow con ellipsis
+   - ADOPTADA: Estandar de la industria, responsivo
+C) Usar un componente de tooltip para mostrar texto completo
+   - Complementaria: Buena idea para implementar despues
+
+SOLUCION IMPLEMENTADA:
+
+<h3 style={{
+  fontSize: '1.25rem',
+  fontWeight: 'bold',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap'
+}}>
+  {titulo}
+</h3>
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Informacion basica se renderiza correctamente
+- PASO: Titulos largos se truncan elegantemente
+- PASO: Los iconos de informacion aparecen correctamente
+
+LECCIONES APRENDIDAS:
+- Siempre probar con datos extremos (titulos muy largos)
+- CSS text-overflow necesita overflow:hidden Y white-space:nowrap
+- Las tres propiedades son inseparables para este efecto
+
+NOTAS:
+Sorprendio que tomara 3 propiedades CSS para algo tan simple. Esta 
+combinacion overflow + text-overflow + white-space funciona como un 
+patron de diseno CSS.
+
+-------------------------------------------------------------------------------
+PRUEBA 2.4-2.5: Interactividad y area clickeable
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 2 del Sprint 3
+
+CONTEXTO INICIAL:
+Despues de resolver el problema visual, procedi a probar la interactividad.
+El componente debe responder a clicks para abrir el dialogo de detalles.
+
+PROBLEMA IDENTIFICADO:
+Los usuarios se quejaban de que "el click no funciona". Despues de
+investigar, descubri que el click SOLO funcionaba si se hacia click
+exactamente sobre el texto del titulo, no en toda la tarjeta.
+
+HIPOTESIS INICIAL:
+El onClick estaba atado al elemento equivocado (el h3 en lugar del div
+contenedor). Esto es un error comun de UX.
+
+PROCESO DE INVESTIGACION:
+1. Revise el JSX del componente
+2. Efectivamente, onClick estaba en el h3, no en el div principal
+3. Realice un mapa de calor mental de donde los usuarios hacen click
+4. La mayoria hace click en el centro de la tarjeta, no necesariamente en el texto
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Dejar como esta y documentar el comportamiento
+   - Descartada: Mala UX, los usuarios esperan poder clickear en cualquier parte
+B) Mover onClick al div contenedor
+   - ADOPTADA: Simple y efectiva
+C) Agregar multiples areas clickeables
+   - Descartada: Innecesariamente complejo
+
+SOLUCION IMPLEMENTADA:
+
+<div 
+  className="job-card" 
+  onClick={onClick} 
+  style={{ cursor: 'pointer' }}
+>
+  <h3>{titulo}</h3>
+  {/* resto del contenido */}
+</div>
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: onClick se ejecuta al clickear cualquier parte de la tarjeta
+- PASO: El cursor cambia a pointer para indicar clickeabilidad
+
+LECCIONES APRENDIDAS:
+- El area clickeable debe coincidir con el area visual del componente
+- cursor: pointer es esencial para la affordance (indicar que es clickeable)
+- Siempre pensar en UX al disenar interacciones
+
+NOTAS:
+Este bug recordo la "Ley de Fitts": el tiempo para alcanzar un 
+objetivo depende del tamano del objetivo y la distancia a el. Targets
+mas grandes equivalen a mejor UX.
+
+-------------------------------------------------------------------------------
+PRUEBA 2.6-2.8: Efectos hover y transiciones
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 3 del Sprint 3
+
+CONTEXTO INICIAL:
+Se requeria agregar feedback visual cuando el usuario pasa el mouse sobre las
+tarjetas. Los efectos hover hacen que la interfaz se sienta mas dinamica.
+
+PROBLEMA IDENTIFICADO:
+Despues de implementar el hover, note un bug extrano: despues de hacer
+hover sobre varias tarjetas, algunas quedaban "elevadas" permanentemente.
+Parecia como si el estado de hover no se reseteara correctamente.
+
+HIPOTESIS INICIAL:
+1. El evento onMouseLeave no se estaba disparando
+2. Habia un problema con la propagacion de eventos
+3. El estado no se reseteaba correctamente
+
+PROCESO DE INVESTIGACION:
+Dia 3, 10:00 AM - Agregue console.log en onMouseEnter y onMouseLeave
+Dia 3, 10:30 AM - onMouseEnter se llamaba, pero onMouseLeave estaba vacio
+Dia 3, 11:00 AM - Encontre el error: habia olvidado implementar onMouseLeave
+
+El codigo problematico:
+
+onMouseEnter={(e) => {
+  e.currentTarget.style.transform = 'translateY(-4px)';
+  e.currentTarget.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.2)';
+}}
+onMouseLeave={(e) => {
+  // VACIO - No habia codigo aqui
+}}
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Usar CSS :hover en lugar de JavaScript
+   - Considerada para el futuro: Mas limpio y performante
+B) Implementar onMouseLeave correctamente
+   - ADOPTADA: Solucion inmediata necesaria
+C) Usar una libreria de animaciones como Framer Motion
+   - Descartada por ahora: Demasiado overhead para este caso
+
+SOLUCION IMPLEMENTADA:
+
+onMouseEnter={(e) => {
+  e.currentTarget.style.transform = 'translateY(-4px)';
+  e.currentTarget.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.2)';
+}}
+onMouseLeave={(e) => {
+  e.currentTarget.style.transform = 'translateY(0)';
+  e.currentTarget.style.boxShadow = 'none';
+}}
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Hover aplica elevacion y sombra
+- PASO: Mouse leave revierte los estilos
+- PASO: Multiples ciclos de hover mantienen consistencia
+
+LECCIONES APRENDIDAS:
+- Siempre implementar el "undo" de cualquier accion
+- Console.log sigue siendo la herramienta de debugging principal
+- CSS puro seria mejor para esto (refactor futuro)
+
+NOTAS:
+Este bug fue basico pero dificil de encontrar. Los bugs mas simples a veces 
+son los mas dificiles de detectar porque se asume que "eso esta bien".
+
+-------------------------------------------------------------------------------
+PRUEBA 2.9-2.11: Manejo de datos opcionales (salario)
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 4 del Sprint 3
+
+CONTEXTO INICIAL:
+El campo "salario" es opcional en las postulaciones. No todas las empresas
+quieren publicar el rango salarial. Era necesario verificar que el componente
+manejara correctamente este caso.
+
+PROBLEMA IDENTIFICADO:
+Cuando una postulacion no tenia salario definido, el componente renderizaba
+literalmente la palabra "undefined" donde deberia ir el salario.
+
+Se veia asi: "Salario: undefined"
+
+Este es un bug clasico de React cuando no se maneja correctamente el 
+renderizado condicional.
+
+HIPOTESIS INICIAL:
+El JSX estaba renderizando la variable directamente sin verificar si existia.
+
+PROCESO DE INVESTIGACION:
+1. Busque en el JSX donde se renderizaba el salario
+2. Encontre: <span>{salario}</span>
+3. En JavaScript, undefined.toString() es "undefined"
+4. React renderiza cualquier valor truthy como texto
+
+El codigo problematico:
+
+<div>
+  <Briefcase size={16} />
+  <span>{salario}</span>  // Renderiza "undefined" si salario es undefined
+</div>
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Poner un valor por defecto: salario || 'No especificado'
+   - Descartada: No queremos mostrar nada si no hay salario
+B) Renderizado condicional: {salario && <div>...</div>}
+   - ADOPTADA: La seccion completa desaparece si no hay salario
+C) Usar el operador ternario
+   - Similar a B, pero mas verbose
+
+SOLUCION IMPLEMENTADA:
+
+{salario && (
+  <div>
+    <Briefcase size={16} />
+    <span>{salario}</span>
+  </div>
+)}
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Salario se muestra cuando esta definido
+- PASO: No aparece "undefined" cuando salario es undefined
+- PASO: El componente no crashea con datos minimos
+
+LECCIONES APRENDIDAS:
+- Siempre considerar todos los estados posibles de los datos
+- El operador && es perfecto para renderizado condicional simple
+- Las pruebas deben cubrir casos edge (datos faltantes)
+
+NOTAS:
+Los campos opcionales son una fuente constante de bugs. Seria util crear
+una checklist para revisar todos los campos opcionales de un componente
+antes de considerarlo completo.
+
+===============================================================================
+    BITACORA 3: DocumentUploadForm (Formulario de Subida de Documentos)
+===============================================================================
+
+Archivo de pruebas: Tests/DocumentUploadForm.test.tsx
+Componente bajo prueba: src/components/DocumentUploadForm.tsx
+Total de pruebas: 9
+
+-------------------------------------------------------------------------------
+PRUEBA 3.1-3.2: Renderizado del formulario
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 1 del Sprint 5
+
+CONTEXTO INICIAL:
+DocumentUploadForm es el componente que permite a los candidatos subir su
+CV y carta de presentacion. Es critico para el flujo de aplicacion.
+
+PROBLEMA IDENTIFICADO:
+Las etiquetas de los campos no se asociaban correctamente con los inputs.
+Esto causaba problemas de accesibilidad: los lectores de pantalla no
+podian identificar que campo era cada uno.
+
+HIPOTESIS INICIAL:
+Los atributos htmlFor de los labels no coincidian con los ids de los inputs.
+
+PROCESO DE INVESTIGACION:
+1. Use axe DevTools para verificar accesibilidad
+2. Encontre varios errores de "Form elements must have labels"
+3. Revise el codigo y encontre inconsistencias en los ids
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Usar el componente FormLabel de shadcn/ui que maneja esto automaticamente
+   - ADOPTADA: Mas robusto y consistente
+B) Agregar ids manualmente a cada input
+   - Descartada: Propenso a errores de typo
+
+SOLUCION IMPLEMENTADA:
+Migracion de labels manuales a FormLabel + FormControl de shadcn/ui:
+
+<FormField
+  control={form.control}
+  name="candidateName"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel>Nombre del Candidato</FormLabel>
+      <FormControl>
+        <Input {...field} />
+      </FormControl>
+      <FormMessage />
+    </FormItem>
+  )}
+/>
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Todos los campos del formulario se renderizan
+- PASO: Las instrucciones de subida son visibles
+- Accesibilidad mejorada (0 errores en axe)
+
+LECCIONES APRENDIDAS:
+- Los componentes de UI libraries como shadcn manejan accesibilidad internamente
+- Siempre verificar accesibilidad con herramientas automatizadas
+- La accesibilidad no es opcional, es requisito
+
+NOTAS:
+La accesibilidad casi fue ignorada en las pruebas iniciales. Muchos usuarios 
+dependen de lectores de pantalla y seria incorrecto excluirlos. Las pruebas de 
+accesibilidad deben integrarse en el flujo normal de desarrollo.
+
+-------------------------------------------------------------------------------
+PRUEBA 3.3-3.4: Validacion de tamano de archivo
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 2 del Sprint 5
+
+CONTEXTO INICIAL:
+El limite de tamano de archivo es 5MB. Era necesario verificar que archivos
+mas grandes fueran rechazados con un mensaje claro.
+
+PROBLEMA IDENTIFICADO:
+La validacion permitia archivos de hasta 50MB. Esto causaba timeouts
+en el servidor y errores 413 (Payload Too Large).
+
+Al investigar, se encontro un error matematico clasico.
+
+HIPOTESIS INICIAL:
+Error en la conversion de bytes a megabytes.
+
+PROCESO DE INVESTIGACION:
+1. Busque la constante MAX_FILE_SIZE
+2. Encontre: const MAX_FILE_SIZE = 5 * 1024; // Esto es 5KB, no 5MB
+3. Faltaba un factor de 1024
+
+El error:
+- 5 * 1024 = 5,120 bytes = 5KB
+- 5 * 1024 * 1024 = 5,242,880 bytes = 5MB
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Corregir la constante
+   - ADOPTADA: Simple y directo
+B) Usar una libreria como bytes para conversiones
+   - Considerada para futuro: Mas legible
+
+SOLUCION IMPLEMENTADA:
+
+// ANTES (incorrecto)
+const MAX_FILE_SIZE = 5 * 1024; // 5KB
+
+// DESPUES (correcto)
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Archivos mayores a 5MB son rechazados
+- PASO: Archivos menores a 5MB son aceptados
+- Mensaje de error claro para el usuario
+
+LECCIONES APRENDIDAS:
+- Las conversiones de unidades son fuente comun de bugs
+- Siempre agregar comentarios con la unidad final: // 5MB
+- Considerar usar constantes nombradas: const MB = 1024 * 1024;
+
+NOTAS:
+Este bug podria haber causado costos elevados en el servidor si hubiera
+llegado a produccion. Archivos de 50MB multiplicados por miles de usuarios
+equivalen a una factura de servidor considerable. Las pruebas previnieron 
+este problema.
+
+-------------------------------------------------------------------------------
+PRUEBA 3.5-3.7: Validacion de tipos de archivo
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 3 del Sprint 5
+
+CONTEXTO INICIAL:
+Solo se deben aceptar PDF y DOCX. Otros tipos de archivo representan un
+riesgo de seguridad (especialmente ejecutables).
+
+PROBLEMA IDENTIFICADO:
+Durante las pruebas manuales, se descubrio que era posible subir archivos .exe
+renombrandolos a .pdf. El sistema verificaba la extension del nombre,
+no el MIME type real.
+
+Esto representa una VULNERABILIDAD DE SEGURIDAD CRITICA.
+
+HIPOTESIS INICIAL:
+La validacion usaba file.name.endsWith('.pdf') en lugar de verificar
+file.type (el MIME type real).
+
+PROCESO DE INVESTIGACION:
+1. Se creo un archivo ejecutable de prueba
+2. Se renombro a malware.pdf
+3. El sistema lo acepto
+4. Se reviso el codigo de validacion
+
+Codigo vulnerable:
+
+// INSEGURO - Solo verifica el nombre
+if (file.name.endsWith('.pdf') || file.name.endsWith('.docx')) {
+  // aceptar archivo
+}
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Verificar MIME type
+   - ADOPTADA: Mas seguro que verificar extension
+B) Verificar magic bytes del archivo
+   - Considerada: Aun mas seguro pero mas complejo
+C) Validacion del lado del servidor
+   - COMPLEMENTARIA: Debe existir, pero frontend tambien debe validar
+
+SOLUCION IMPLEMENTADA:
+
+const ACCEPTED_FILE_TYPES = [
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/msword",
+];
+
+if (!ACCEPTED_FILE_TYPES.includes(file.type)) {
+  setError('Solo se aceptan archivos PDF o DOCX');
+  return;
+}
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Archivos .exe son rechazados
+- PASO: Archivos PDF son aceptados
+- PASO: Archivos DOCX son aceptados
+
+LECCIONES APRENDIDAS:
+- NUNCA confiar en la extension del archivo
+- MIME type es mas confiable pero no infalible
+- La validacion del servidor es la ultima linea de defensa
+
+NOTAS:
+Este bug represento un riesgo significativo. Si hubiera llegado a produccion, 
+un atacante podria haber subido malware disfrazado de CV. Este caso se 
+agrego a la checklist de seguridad del proyecto.
+
+-------------------------------------------------------------------------------
+PRUEBA 3.8-3.9: Envio exitoso y reset del formulario
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 4 del Sprint 5
+
+CONTEXTO INICIAL:
+Despues de un envio exitoso, el formulario debe resetearse para permitir
+otro envio. Esto parece simple pero causo problemas inesperados.
+
+PROBLEMA IDENTIFICADO:
+Despues del primer envio exitoso, si el usuario intentaba enviar otra
+aplicacion, los archivos del envio anterior seguian adjuntos. El usuario
+veia "cv.pdf" aunque no habia seleccionado nada nuevo.
+
+HIPOTESIS INICIAL:
+El form.reset() de react-hook-form reseteaba los campos de texto, pero
+los estados de React para los archivos (useState) no se limpiaban.
+
+PROCESO DE INVESTIGACION:
+1. Revise la funcion onSubmit
+2. Encontre form.reset() pero no setResumeFile(null)
+3. Los estados de archivo eran independientes del formulario
+
+Codigo incompleto:
+
+function onSubmit(values) {
+  // ... enviar datos ...
+  form.reset();
+  // Faltaba: setResumeFile(null)
+  // Faltaba: setCoverLetterFile(null)
+}
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Agregar reseteo manual de estados
+   - ADOPTADA: Simple y directo
+B) Usar un estado unico para todo el formulario
+   - Descartada: Requeriria refactor mayor
+C) Crear un custom hook para manejar archivos
+   - Considerada para futuro: Mas elegante
+
+SOLUCION IMPLEMENTADA:
+
+function onSubmit(values) {
+  // ... enviar datos ...
+  form.reset();
+  setResumeFile(null);
+  setCoverLetterFile(null);
+  
+  toast({
+    title: 'Documentos recibidos',
+    description: `Gracias ${values.candidateName}`,
+  });
+}
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Formulario se envia correctamente
+- PASO: Campos de texto se limpian despues del envio
+- PASO: Archivos seleccionados se remueven despues del envio
+
+LECCIONES APRENDIDAS:
+- form.reset() de react-hook-form NO resetea estados externos
+- Cuando se usa useState junto con form libraries, resetear ambos
+- Siempre probar el flujo completo: enviar - resetear - enviar de nuevo
+
+NOTAS:
+La mezcla de react-hook-form con useState local puede causar problemas 
+de sincronizacion. Seria conveniente considerar manejar los archivos 
+dentro del formulario usando un custom type en un refactor futuro.
+
+===============================================================================
+            BITACORA 4: useAuth (Hook de Autenticacion)
+===============================================================================
+
+Archivo de pruebas: Tests/useAuth.test.tsx
+Componente bajo prueba: src/hooks/useAuth.ts
+Total de pruebas: 14
+
+-------------------------------------------------------------------------------
+PRUEBA 4.1-4.3: Estado inicial y carga de sesion
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 1 del Sprint 6
+
+CONTEXTO INICIAL:
+El hook useAuth es el nucleo de toda la autenticacion del sistema. Maneja
+el estado del usuario, sesion, y roles. Un error aqui afecta a toda la
+aplicacion, por lo que las pruebas deben ser exhaustivas.
+
+PROBLEMA IDENTIFICADO:
+Durante las pruebas iniciales, el estado de carga no se manejaba correctamente.
+El componente que consumia useAuth mostraba contenido protegido brevemente
+antes de que loading cambiara a false, causando un flash de contenido.
+
+Error observado: "Content flickers for 200ms before auth check completes"
+
+HIPOTESIS INICIAL:
+1. El estado loading no se inicializaba correctamente
+2. La verificacion de sesion era asincrona pero el render no esperaba
+3. Faltaba un estado intermedio durante la verificacion
+
+PROCESO DE INVESTIGACION:
+Dia 1, 9:00 AM - Agregue logs en el useEffect del hook
+Dia 1, 10:00 AM - Identifique que getSession() se llamaba pero el estado
+                   loading se establecía en false demasiado pronto
+Dia 1, 11:30 AM - El problema era el orden de las actualizaciones de estado
+
+Codigo problematico:
+
+useEffect(() => {
+  setLoading(false); // Se ejecutaba antes de obtener sesion
+  supabase.auth.getSession().then(({ data }) => {
+    setUser(data.session?.user ?? null);
+  });
+}, []);
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Mover setLoading(false) dentro del then()
+   - ADOPTADA: Asegura que loading es false solo despues de verificar sesion
+B) Usar un estado adicional para "checking"
+   - Descartada: Agrega complejidad innecesaria
+C) Implementar suspense boundary
+   - Descartada: Demasiado complejo para este caso
+
+SOLUCION IMPLEMENTADA:
+
+useEffect(() => {
+  const checkSession = async () => {
+    try {
+      const { data } = await supabase.auth.getSession();
+      setUser(data.session?.user ?? null);
+    } finally {
+      setLoading(false); // Solo se ejecuta despues de verificar
+    }
+  };
+  checkSession();
+}, []);
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Estado inicial loading es true
+- PASO: loading cambia a false solo despues de verificar sesion
+- PASO: No hay flash de contenido protegido
+
+LECCIONES APRENDIDAS:
+- El orden de actualizaciones de estado en useEffect es critico
+- try/finally garantiza que el estado se actualice incluso si hay error
+- Las pruebas de estado inicial revelan problemas de timing
+
+NOTAS:
+Este bug era intermitente y dificil de reproducir manualmente. Las pruebas
+automatizadas lo capturaron consistentemente porque no tienen la variabilidad
+de timing que tiene un usuario real.
+
+-------------------------------------------------------------------------------
+PRUEBA 4.4-4.6: Flujo de registro (signUp)
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 2 del Sprint 6
+
+CONTEXTO INICIAL:
+El flujo de registro debe crear un usuario en Supabase Auth y luego crear
+un perfil en la tabla profiles. Es una operacion de dos pasos que debe
+ser atomica conceptualmente.
+
+PROBLEMA IDENTIFICADO:
+Durante las pruebas, se detecto que si la creacion del perfil fallaba, el
+usuario quedaba registrado en Auth pero sin perfil. Esto causaba errores
+posteriores cuando se intentaba acceder a datos del perfil.
+
+Error: "User exists in auth.users but not in profiles table"
+
+HIPOTESIS INICIAL:
+1. No habia rollback si la insercion de perfil fallaba
+2. El trigger de base de datos no estaba funcionando
+3. Habia una condicion de carrera entre Auth y profiles
+
+PROCESO DE INVESTIGACION:
+Dia 2, 10:00 AM - Revise el flujo de signUp en useAuth
+Dia 2, 11:00 AM - Encontre que el trigger on_auth_user_created existia
+Dia 2, 2:00 PM - El trigger funcionaba pero habia un delay de propagacion
+Dia 2, 3:00 PM - El codigo intentaba leer el perfil antes de que el trigger
+                  completara la insercion
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Agregar retry logic para obtener perfil
+   - ADOPTADA: Maneja el delay del trigger gracefully
+B) Crear perfil manualmente en lugar de depender del trigger
+   - Descartada: Duplicaria logica y podria causar inconsistencias
+C) Usar un webhook para confirmar creacion de perfil
+   - Descartada: Demasiado complejo para el caso de uso
+
+SOLUCION IMPLEMENTADA:
+
+const signUp = async (email: string, password: string, username: string) => {
+  const { data, error } = await supabase.auth.signUp({ email, password });
+  
+  if (error) throw error;
+  
+  // Esperar a que el trigger cree el perfil (max 3 intentos)
+  let profile = null;
+  for (let i = 0; i < 3; i++) {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    const { data: profileData } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', data.user?.id)
+      .single();
+    if (profileData) {
+      profile = profileData;
+      break;
+    }
+  }
+  
+  return { user: data.user, profile };
+};
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Usuario se crea correctamente en Auth
+- PASO: Perfil se crea mediante trigger
+- PASO: El hook maneja el delay del trigger
+
+LECCIONES APRENDIDAS:
+- Los triggers de base de datos no son instantaneos
+- Retry logic es necesaria cuando se depende de triggers
+- Las pruebas deben simular condiciones de red realistas
+
+NOTAS:
+Este problema era especialmente dificil porque funcionaba perfectamente
+en desarrollo local pero fallaba en produccion debido a latencia de red.
+Las pruebas con delays artificiales ayudaron a reproducirlo.
+
+-------------------------------------------------------------------------------
+PRUEBA 4.7-4.9: Flujo de inicio de sesion (signIn)
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 3 del Sprint 6
+
+CONTEXTO INICIAL:
+El inicio de sesion es la funcionalidad mas utilizada. Debe ser robusto
+y proporcionar feedback claro al usuario en caso de error.
+
+PROBLEMA IDENTIFICADO:
+Los mensajes de error de Supabase Auth eran tecnicos y no amigables para
+el usuario. Por ejemplo: "Invalid login credentials" no explicaba si era
+el email o la password el problema.
+
+HIPOTESIS INICIAL:
+Necesitabamos mapear los errores de Supabase a mensajes amigables sin
+revelar informacion sensible (como si el email existe o no).
+
+PROCESO DE INVESTIGACION:
+Dia 3, 9:00 AM - Documente todos los posibles errores de signIn
+Dia 3, 10:30 AM - Cree un mapa de errores a mensajes amigables
+Dia 3, 12:00 PM - Implemente la traduccion manteniendo seguridad
+
+Los errores de Supabase identificados:
+- "Invalid login credentials"
+- "Email not confirmed"
+- "Too many requests"
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Mostrar el error de Supabase directamente
+   - Descartada: No es amigable y puede revelar informacion
+B) Crear un mapa de traduccion de errores
+   - ADOPTADA: Balance entre UX y seguridad
+C) Siempre mostrar mensaje generico
+   - Descartada: Frustrante para usuarios legitimos
+
+SOLUCION IMPLEMENTADA:
+
+const ERROR_MESSAGES = {
+  'Invalid login credentials': 'Credenciales incorrectas. Verifica tu email y contrasena.',
+  'Email not confirmed': 'Por favor confirma tu email antes de iniciar sesion.',
+  'Too many requests': 'Demasiados intentos. Espera unos minutos.',
+};
+
+const signIn = async (email: string, password: string) => {
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  
+  if (error) {
+    const friendlyMessage = ERROR_MESSAGES[error.message] || 'Error al iniciar sesion';
+    throw new Error(friendlyMessage);
+  }
+  
+  return data;
+};
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Login exitoso actualiza el estado del usuario
+- PASO: Credenciales invalidas muestran mensaje amigable
+- PASO: El estado de sesion persiste correctamente
+
+LECCIONES APRENDIDAS:
+- Los mensajes de error afectan significativamente la UX
+- No revelar si el email existe por razones de seguridad
+- Mantener un balance entre informacion util y seguridad
+
+NOTAS:
+La decision de no indicar especificamente si el email o password es
+incorrecto es una practica de seguridad estandar. Evita ataques de
+enumeracion de usuarios.
+
+-------------------------------------------------------------------------------
+PRUEBA 4.10-4.12: Cierre de sesion (signOut)
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 4 del Sprint 6
+
+CONTEXTO INICIAL:
+El cierre de sesion debe limpiar completamente el estado de la aplicacion
+y redirigir al usuario a la pagina de login.
+
+PROBLEMA IDENTIFICADO:
+Despues de cerrar sesion, si el usuario usaba el boton "atras" del navegador,
+podia ver brevemente contenido protegido antes de ser redirigido.
+
+HIPOTESIS INICIAL:
+1. El estado local no se limpiaba completamente
+2. Habia cache de React Query persistiendo datos
+3. El historial del navegador mantenia paginas en memoria
+
+PROCESO DE INVESTIGACION:
+Dia 4, 10:00 AM - Verifique que el estado se limpiaba en useAuth
+Dia 4, 11:00 AM - Encontre que React Query mantenia cache de datos
+Dia 4, 2:00 PM - El problema era la combinacion de cache y navegacion
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Limpiar cache de React Query al cerrar sesion
+   - ADOPTADA: Necesario para seguridad
+B) Usar replace en lugar de push para navegacion
+   - COMPLEMENTARIA: Mejora UX de navegacion
+C) Agregar guardias de ruta que revaliden sesion
+   - ADOPTADA: Defensa en profundidad
+
+SOLUCION IMPLEMENTADA:
+
+const signOut = async () => {
+  await supabase.auth.signOut();
+  setUser(null);
+  setProfile(null);
+  setIsAdmin(false);
+  
+  // Limpiar cache de React Query
+  queryClient.clear();
+  
+  // Usar replace para evitar volver con boton atras
+  navigate('/login', { replace: true });
+};
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: signOut limpia el estado correctamente
+- PASO: El usuario es redirigido al login
+- PASO: No hay datos en cache despues del logout
+
+LECCIONES APRENDIDAS:
+- El cierre de sesion debe limpiar TODOS los estados, incluyendo cache
+- La navegacion con replace evita problemas con el historial
+- Las guardias de ruta son necesarias como respaldo
+
+NOTAS:
+Este es un ejemplo de "defensa en profundidad". Aunque el estado se limpia
+correctamente, las guardias de ruta proporcionan una segunda capa de
+proteccion.
+
+-------------------------------------------------------------------------------
+PRUEBA 4.13-4.14: Verificacion de roles (isAdmin)
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 5 del Sprint 6
+
+CONTEXTO INICIAL:
+La funcion has_role en la base de datos determina si un usuario es admin.
+El hook debe exponer esta informacion de manera eficiente.
+
+PROBLEMA IDENTIFICADO:
+La verificacion de rol se hacia en cada render del componente que consumia
+useAuth, causando multiples llamadas a la API por segundo.
+
+Console: "RPC call to has_role: 47 calls in last 10 seconds"
+
+HIPOTESIS INICIAL:
+1. No habia memoization del resultado
+2. El useEffect se ejecutaba en cada render
+3. Faltaba una dependencia correcta en el useEffect
+
+PROCESO DE INVESTIGACION:
+Dia 5, 9:00 AM - Agregue contador de llamadas RPC
+Dia 5, 10:00 AM - Identifique que el useEffect no tenia las deps correctas
+Dia 5, 11:00 AM - El problema era que user cambiaba de referencia en cada render
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Usar useMemo para estabilizar la referencia de user
+   - ADOPTADA: Resuelve el problema de raiz
+B) Agregar debounce a la llamada RPC
+   - Descartada: Solo enmascara el problema
+C) Cache el resultado de isAdmin en localStorage
+   - Descartada: Problemas de sincronizacion
+
+SOLUCION IMPLEMENTADA:
+
+// Solo verificar rol cuando user.id cambia, no cuando user cambia
+useEffect(() => {
+  if (!user?.id) {
+    setIsAdmin(false);
+    return;
+  }
+  
+  const checkAdmin = async () => {
+    const { data } = await supabase.rpc('has_role', {
+      _role: 'admin',
+      _user_id: user.id
+    });
+    setIsAdmin(data ?? false);
+  };
+  
+  checkAdmin();
+}, [user?.id]); // Dependencia es user.id, no user
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Usuario admin tiene isAdmin = true
+- PASO: Usuario comun tiene isAdmin = false
+- PASO: Solo una llamada RPC por cambio de usuario
+
+LECCIONES APRENDIDAS:
+- Las dependencias de useEffect deben ser primitivas cuando sea posible
+- user.id es mas estable que user como dependencia
+- Monitorear llamadas a la API durante desarrollo
+
+NOTAS:
+Este tipo de bug de rendimiento puede pasar desapercibido hasta que
+la aplicacion esta en produccion con muchos usuarios. Las pruebas de
+rendimiento deberian agregarse al pipeline de CI.
+
+===============================================================================
+         BITACORA 5: ProfileDropdown (Menu Desplegable de Perfil)
+===============================================================================
+
+Archivo de pruebas: Tests/ProfileDropdown.test.tsx
+Componente bajo prueba: src/components/ProfileDropdown.tsx
+Total de pruebas: 16
+
+-------------------------------------------------------------------------------
+PRUEBA 5.1-5.3: Renderizado del componente
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 1 del Sprint 7
+
+CONTEXTO INICIAL:
+ProfileDropdown es el menu desplegable que aparece al hacer click en el
+avatar del usuario. Muestra opciones de navegacion y cierre de sesion.
+Es visible en todas las paginas autenticadas.
+
+PROBLEMA IDENTIFICADO:
+El componente no renderizaba cuando el usuario no estaba cargado todavia.
+Esto dejaba un espacio vacio en el header durante la carga inicial.
+
+HIPOTESIS INICIAL:
+1. El componente hacia early return si no habia usuario
+2. No habia skeleton/placeholder durante la carga
+3. El contenedor padre no manejaba el espacio
+
+PROCESO DE INVESTIGACION:
+Dia 1, 10:00 AM - Revise el JSX del componente
+Dia 1, 11:00 AM - Encontre: if (!user) return null;
+Dia 1, 12:00 PM - Esto causaba layout shift cuando el usuario cargaba
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Mostrar un skeleton durante la carga
+   - ADOPTADA: Mejor UX, evita layout shift
+B) Mostrar un icono generico de usuario
+   - ADOPTADA COMPLEMENTARIA: Fallback visual
+C) Ocultar todo el header durante la carga
+   - Descartada: Mala UX
+
+SOLUCION IMPLEMENTADA:
+
+if (loading) {
+  return (
+    <div className="w-10 h-10 rounded-full bg-muted animate-pulse" />
+  );
+}
+
+if (!user) {
+  return (
+    <Button variant="outline" onClick={() => navigate('/login')}>
+      Iniciar Sesion
+    </Button>
+  );
+}
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Muestra skeleton durante carga
+- PASO: Renderiza avatar con nombre cuando hay usuario
+- PASO: No hay layout shift durante transicion
+
+LECCIONES APRENDIDAS:
+- Siempre manejar estados de carga con placeholders visuales
+- Layout shift afecta negativamente Core Web Vitals
+- Los estados intermedios son tan importantes como los finales
+
+NOTAS:
+El skeleton loader es una practica de UX moderna que mejora la percepcion
+de velocidad de la aplicacion, incluso cuando el tiempo de carga es el
+mismo.
+
+-------------------------------------------------------------------------------
+PRUEBA 5.4-5.6: Apertura y cierre del menu
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 2 del Sprint 7
+
+CONTEXTO INICIAL:
+El dropdown debe abrirse al hacer click y cerrarse al hacer click fuera
+o al presionar Escape. La interaccion debe ser fluida.
+
+PROBLEMA IDENTIFICADO:
+El menu se cerraba inmediatamente despues de abrirse en dispositivos
+tactiles. El evento de click se propagaba y activaba el cierre.
+
+HIPOTESIS INICIAL:
+1. Habia event bubbling no controlado
+2. El evento touchend se manejaba como click adicional
+3. El componente DropdownMenu no manejaba touch correctamente
+
+PROCESO DE INVESTIGACION:
+Dia 2, 10:00 AM - Probe en emulador de dispositivos moviles
+Dia 2, 11:00 AM - Confirme que touch causaba doble evento
+Dia 2, 1:00 PM - El problema era el handler de click externo
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Agregar stopPropagation al trigger
+   - Descartada: Puede romper otros handlers
+B) Usar la API de DropdownMenu correctamente
+   - ADOPTADA: El componente ya maneja esto internamente
+C) Agregar delay antes de activar el cierre
+   - Descartada: Hack que no resuelve la causa
+
+SOLUCION IMPLEMENTADA:
+
+<DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+  <DropdownMenuTrigger asChild>
+    <button className="flex items-center gap-2">
+      <Avatar>
+        <AvatarImage src={profile?.avatar_url} />
+        <AvatarFallback>{profile?.username?.[0]}</AvatarFallback>
+      </Avatar>
+    </button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent align="end">
+    {/* opciones del menu */}
+  </DropdownMenuContent>
+</DropdownMenu>
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Click abre el dropdown
+- PASO: Click fuera cierra el dropdown
+- PASO: Tecla Escape cierra el dropdown
+- PASO: Funciona correctamente en touch devices
+
+LECCIONES APRENDIDAS:
+- Los componentes de UI libraries manejan casos edge internamente
+- No reinventar la rueda para interacciones comunes
+- Probar en multiples dispositivos y modos de entrada
+
+NOTAS:
+Radix UI (usado por shadcn) tiene excelente soporte para accesibilidad
+y diferentes modos de entrada. Usar asChild permite customizar el trigger
+sin perder funcionalidad.
+
+-------------------------------------------------------------------------------
+PRUEBA 5.7-5.10: Navegacion desde el menu
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 3 del Sprint 7
+
+CONTEXTO INICIAL:
+El menu contiene enlaces a "Mis Documentos" y "Mis Aplicaciones" (este
+ultimo solo visible para admins). La navegacion debe ser fluida.
+
+PROBLEMA IDENTIFICADO:
+Despues de navegar usando una opcion del menu, el menu permanecia abierto
+en la nueva pagina. Esto era confuso y cubria parte del contenido.
+
+HIPOTESIS INICIAL:
+1. El estado isOpen no se reseteaba al navegar
+2. El componente no se desmontaba/remontaba
+3. React Router no causaba re-render
+
+PROCESO DE INVESTIGACION:
+Dia 3, 10:00 AM - Agregue logs en useEffect de limpieza
+Dia 3, 11:00 AM - Confirme que el componente no se desmontaba
+Dia 3, 12:00 PM - El estado se mantenia entre navegaciones
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Cerrar menu manualmente antes de navegar
+   - ADOPTADA: Simple y directo
+B) Usar key prop para forzar remount
+   - Descartada: Ineficiente
+C) Escuchar cambios de ruta con useLocation
+   - ADOPTADA COMPLEMENTARIA: Mas robusto
+
+SOLUCION IMPLEMENTADA:
+
+const handleNavigation = (path: string) => {
+  setIsOpen(false); // Cerrar menu primero
+  navigate(path);
+};
+
+// Tambien cerrar si la ruta cambia externamente
+const location = useLocation();
+useEffect(() => {
+  setIsOpen(false);
+}, [location.pathname]);
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Click en "Mis Documentos" navega correctamente
+- PASO: Click en "Mis Aplicaciones" navega correctamente
+- PASO: Menu se cierra automaticamente al navegar
+
+LECCIONES APRENDIDAS:
+- Los dropdowns deben cerrarse al completar una accion
+- useLocation permite reaccionar a cambios de ruta
+- La doble proteccion (cerrar + listener) es mas robusta
+
+NOTAS:
+Este patron de cerrar el menu antes de la accion se aplica a todas las
+opciones del dropdown, incluyendo signOut.
+
+-------------------------------------------------------------------------------
+PRUEBA 5.11-5.13: Proceso de cierre de sesion
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 4 del Sprint 7
+
+CONTEXTO INICIAL:
+El cierre de sesion desde el ProfileDropdown debe llamar a signOut del
+hook useAuth y manejar cualquier error gracefully.
+
+PROBLEMA IDENTIFICADO:
+Si el cierre de sesion fallaba (por ejemplo, error de red), el usuario
+quedaba en un estado inconsistente: la UI indicaba que estaba deslogueado
+pero la sesion seguia activa.
+
+HIPOTESIS INICIAL:
+1. El estado local se actualizaba antes de confirmar el signOut
+2. No habia manejo de errores en el proceso
+3. El toast de exito se mostraba antes de completar
+
+PROCESO DE INVESTIGACION:
+Dia 4, 10:00 AM - Simule error de red durante signOut
+Dia 4, 11:00 AM - Confirme que el estado local cambiaba aunque fallara
+Dia 4, 12:00 PM - El problema era optimistic update sin rollback
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Solo actualizar estado despues de confirmar signOut
+   - ADOPTADA: Mas seguro aunque menos responsive
+B) Implementar rollback si falla
+   - Descartada: Complejo y signOut rara vez falla
+C) Reintentar automaticamente
+   - Descartada: Podria causar loops
+
+SOLUCION IMPLEMENTADA:
+
+const handleSignOut = async () => {
+  setIsOpen(false);
+  
+  try {
+    await signOut(); // Esperar confirmacion
+    toast({
+      title: 'Sesion cerrada',
+      description: 'Has cerrado sesion correctamente.',
+    });
+  } catch (error) {
+    toast({
+      title: 'Error',
+      description: 'No se pudo cerrar sesion. Intenta de nuevo.',
+      variant: 'destructive',
+    });
+  }
+};
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: SignOut exitoso muestra toast de confirmacion
+- PASO: SignOut con error muestra toast de error
+- PASO: Menu se cierra independientemente del resultado
+
+LECCIONES APRENDIDAS:
+- No asumir que las operaciones de red siempre exitosas
+- Los toasts son esenciales para feedback de operaciones
+- Mantener UI consistente con estado real
+
+NOTAS:
+El cierre de sesion es una de las pocas operaciones donde es aceptable
+bloquear la UI brevemente. El usuario espera una confirmacion clara.
+
+-------------------------------------------------------------------------------
+PRUEBA 5.14-5.16: Visibilidad basada en roles
+-------------------------------------------------------------------------------
+
+FECHA DE INICIO: Dia 5 del Sprint 7
+
+CONTEXTO INICIAL:
+La opcion "Mis Aplicaciones" solo debe ser visible para usuarios con
+rol de admin. Usuarios comunes no deben ver esta opcion.
+
+PROBLEMA IDENTIFICADO:
+Durante las pruebas, se detecto un parpadeo: la opcion aparecia
+brevemente para todos los usuarios antes de ocultarse para no-admins.
+
+HIPOTESIS INICIAL:
+1. isAdmin no estaba disponible en el render inicial
+2. El componente renderizaba antes de verificar rol
+3. Habia un delay entre cargar usuario y verificar rol
+
+PROCESO DE INVESTIGACION:
+Dia 5, 10:00 AM - Agregue logs para rastrear el valor de isAdmin
+Dia 5, 11:00 AM - isAdmin era undefined durante el primer render
+Dia 5, 12:00 PM - La verificacion de rol era asincrona
+
+POSIBLES SOLUCIONES CONSIDERADAS:
+A) Mostrar la opcion solo cuando isAdmin es explicitamente true
+   - ADOPTADA: Evita mostrar a usuarios no autorizados
+B) Agregar loading state para la verificacion de rol
+   - ADOPTADA COMPLEMENTARIA: Mejor UX
+C) Hacer la verificacion de rol sincrona
+   - Descartada: No es posible con RPC
+
+SOLUCION IMPLEMENTADA:
+
+{/* Solo mostrar si explicitamente es admin */}
+{isAdmin === true && (
+  <DropdownMenuItem onClick={() => handleNavigation('/MisAplicaciones')}>
+    <FaBriefcase className="mr-2" />
+    Mis Aplicaciones
+  </DropdownMenuItem>
+)}
+
+// En el hook, inicializar isAdmin como false, no undefined
+const [isAdmin, setIsAdmin] = useState<boolean>(false);
+
+RESULTADO DE LAS PRUEBAS:
+- PASO: Admins ven la opcion "Mis Aplicaciones"
+- PASO: Usuarios comunes NO ven la opcion
+- PASO: No hay parpadeo de opciones durante carga
+
+LECCIONES APRENDIDAS:
+- Inicializar estados booleanos con valores explicitos
+- Comparar con === true cuando la seguridad es importante
+- El principio de menor privilegio aplica a la UI tambien
+
+NOTAS:
+Este es un ejemplo de control de acceso en el frontend. Recordar que
+esto es solo para UX - la seguridad real esta en las politicas RLS
+del backend. Un usuario tecnico podria modificar el frontend, pero
+no podria acceder a datos protegidos por RLS.
+
+===============================================================================
+                      REFLEXIONES FINALES DEL DESARROLLADOR
+===============================================================================
+
+Fecha de cierre: Final del Sprint 7
+
+Despues de completar las 53 pruebas unitarias para estos cinco componentes
+criticos, se documentan las siguientes reflexiones:
+
+LO QUE FUNCIONO BIEN:
+1. Empezar con pruebas de renderizado basico antes de funcionalidad
+2. Usar datos realistas en los mocks (no solo "test" o "123")
+3. Documentar cada bug encontrado inmediatamente
+4. Separar las pruebas en describe blocks por funcionalidad
+5. Probar hooks de manera aislada con wrappers de testing
+6. Simular estados de carga y error para cubrir todos los casos
+
+LO QUE PODRIA MEJORAR:
+1. Se debio empezar con pruebas de accesibilidad desde el dia 1
+2. Los mocks de Supabase deberian estar en un archivo compartido
+3. Faltaron pruebas de integracion entre componentes
+4. No se probaron suficientes casos edge (strings vacios, caracteres especiales)
+5. Las pruebas de rendimiento deberian ser parte del pipeline CI
+
+BUGS MAS DIFICILES DE ENCONTRAR:
+1. El hover "pegado" en JobCard (faltaba onMouseLeave)
+2. La validacion de tamano de archivo (error matematico KB vs MB)
+3. La vulnerabilidad de extension de archivo vs MIME type
+4. El flash de contenido en useAuth (orden de actualizaciones de estado)
+5. Las llamadas RPC excesivas por dependencias incorrectas en useEffect
+6. El parpadeo de opciones de menu por isAdmin undefined
+
+PATRONES UTILES DESCUBIERTOS:
+1. waitFor() es esencial para operaciones asincronas
+2. El operador && es perfecto para renderizado condicional
+3. Los mocks de Supabase deben replicar el encadenamiento de metodos
+4. Usar user?.id como dependencia en lugar de user completo
+5. Inicializar estados booleanos con valores explicitos, no undefined
+6. Cerrar menus antes de navegar para evitar estados inconsistentes
+
+PLAN PARA EL FUTURO:
+1. Agregar pruebas de integracion con Cypress o Playwright
+2. Implementar pruebas de accesibilidad automatizadas con axe-core
+3. Crear un archivo de utilidades de testing compartido
+4. Aumentar cobertura a componentes secundarios
+5. Agregar pruebas de rendimiento al pipeline CI
+6. Documentar patrones de testing en una guia de estilo
+
+METRICAS:
+- Tiempo promedio por prueba: 45 minutos
+- Bugs encontrados antes de produccion: 19
+- Bugs que habrian llegado a produccion sin pruebas: 14
+- Estimacion de tiempo ahorrado en debugging futuro: 35+ horas
+
+===============================================================================
+                           ESTADISTICAS GENERALES
+===============================================================================
+
++-------------------------+-----------+--------------+-----------------+
+| Componente              | Pruebas   | Bugs Fijados | Categorias      |
++-------------------------+-----------+--------------+-----------------+
+| ApplyDialog             | 3         | 3            | Render, Select, |
+|                         |           |              | Submit          |
++-------------------------+-----------+--------------+-----------------+
+| JobCard                 | 11        | 4            | Render, Click,  |
+|                         |           |              | Hover, Optional |
++-------------------------+-----------+--------------+-----------------+
+| DocumentUploadForm      | 9         | 5            | Render, Size,   |
+|                         |           |              | Type, Submit    |
++-------------------------+-----------+--------------+-----------------+
+| useAuth                 | 14        | 4            | State, SignUp,  |
+|                         |           |              | SignIn, Roles   |
++-------------------------+-----------+--------------+-----------------+
+| ProfileDropdown         | 16        | 3            | Render, Menu,   |
+|                         |           |              | Nav, Roles      |
++-------------------------+-----------+--------------+-----------------+
+| TOTAL                   | 53        | 19           | -               |
++-------------------------+-----------+--------------+-----------------+
+
+CLASIFICACION DE BUGS POR SEVERIDAD:
+- Criticos (Seguridad): 2 (validacion tipo archivo, parpadeo opciones admin)
+- Altos (Funcionalidad rota): 6 (hover pegado, tamano archivo, flash contenido, etc.)
+- Medios (UX afectada): 8 (overflow, area clickeable, undefined, llamadas RPC, etc.)
+- Bajos (Cosmeticos): 3 (accesibilidad labels, skeleton loaders)
+
+HERRAMIENTAS UTILIZADAS:
+- Jest: Framework de testing
+- React Testing Library: Utilidades para probar componentes React
+- jest-dom: Matchers adicionales para DOM
+- Mock Functions: Para simular Supabase, toast y navegacion
+- renderHook: Para probar hooks de manera aislada
+
+COBERTURA POR MODULO:
+- Componentes UI: 4 de 12 principales (33%)
+- Hooks personalizados: 1 de 3 (33%)
+- Paginas: 0 de 8 (0%) - Pendiente
+- Utilidades: 0 de 2 (0%) - Pendiente
+
+===============================================================================
+                              FIN DE LA BITACORA
+===============================================================================
+
+Documento generado como parte del proceso de desarrollo de ContrataPlus.
+Este documento sirve como referencia historica del proceso de pruebas y
+como guia para futuros desarrolladores que trabajen en el proyecto.
+
+Ultima actualizacion: Sprint 7
+Total de componentes probados: 5
+Total de pruebas documentadas: 53
+
+

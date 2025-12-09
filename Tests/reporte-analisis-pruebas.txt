@@ -2,7 +2,7 @@
                     REPORTE DE ANÁLISIS DE PRUEBAS UNITARIAS
                            PROYECTO CONTRATAPLUS
 ================================================================================
-Fecha de generación: 2024
+Fecha de reporte: 2025
 Herramienta de testing: Jest + React Testing Library
 ================================================================================
 
