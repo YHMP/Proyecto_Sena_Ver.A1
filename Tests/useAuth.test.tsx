@@ -67,7 +67,7 @@ jest.mock('../src/integrations/supabase/client', () => ({
  * CÓDIGO PROBLEMÁTICO ORIGINAL:
  * useEffect(() => {
  *   supabase.auth.getSession().then(({ data }) => {
- *     if (data.session) {  // Solo actualizaba loading si había sesión
+ *     if (data.session) {  // ❌ Solo actualizaba loading si había sesión
  *       setLoading(false);
  *     }
  *   });
@@ -78,7 +78,7 @@ jest.mock('../src/integrations/supabase/client', () => ({
  *   supabase.auth.getSession().then(({ data }) => {
  *     setSession(data.session);
  *     setUser(data.session?.user ?? null);
- *     setLoading(false);  // Siempre actualiza loading
+ *     setLoading(false);  // ✅ Siempre actualiza loading
  *   });
  * }, []);
  */
@@ -148,7 +148,7 @@ describe('useAuth - Estado Inicial', () => {
  * 
  * CÓDIGO PROBLEMÁTICO ORIGINAL:
  * const signUp = async (username, email, password) => {
- *   await supabase.from('user_roles').insert({ role: 'user' }); //Sin user_id
+ *   await supabase.from('user_roles').insert({ role: 'user' }); // ❌ Sin user_id
  *   await supabase.auth.signUp({ email, password });
  * };
  * 
@@ -157,7 +157,7 @@ describe('useAuth - Estado Inicial', () => {
  *   const { data } = await supabase.auth.signUp({ email, password });
  *   if (data.user) {
  *     await supabase.from('user_roles').insert({
- *       user_id: data.user.id,  //Usa el ID del usuario recién creado
+ *       user_id: data.user.id,  // ✅ Usa el ID del usuario recién creado
  *       role: 'user',
  *     });
  *   }
